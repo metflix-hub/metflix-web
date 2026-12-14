@@ -1262,7 +1262,7 @@
 
   <!-- Full-Screen Edge-to-Edge Video Player -->
   <div class="player-fullscreen" id="playerOverlay">
-    <iframe id="playerIframe" allowfullscreen allow="autoplay; fullscreen; picture-in-picture; encrypted-media" referrerpolicy="origin"></iframe>
+    <iframe id="playerIframe" frameborder="0" allowfullscreen allow="autoplay; fullscreen; picture-in-picture; encrypted-media; accelerometer; gyroscope; clipboard-write" referrerpolicy="origin"></iframe>
     <div class="player-reveal-strip" id="playerRevealStrip"></div>
 
     <div class="player-hud-top" id="playerHudTop">
@@ -1281,11 +1281,9 @@
           <option value="vidsrc_buzz">VidSrc Buzz</option>
           <option value="vidlink">VidLink</option>
           <option value="vidcore">VidCore</option>
-          <option value="vixsrc">VixSrc</option>
           <option value="videm">Videm</option>
           <option value="vidsrc_mov">VidSrc Mov</option>
           <option value="vidsrc_me">VidSrc Me</option>
-          <option value="superembed">SuperEmbed</option>
           <option value="twoembed">2Embed</option>
         </select>
         <select class="hud-select" id="serverSelect" aria-label="Select Server"></select>
@@ -1422,7 +1420,7 @@
       <div class="admin-panel active" id="tabOverview">
         <div class="stat-grid">
           <div class="stat-box"><span>Storage Version</span><strong>v9</strong></div>
-          <div class="stat-box"><span>Streaming Engines</span><strong>10</strong></div>
+          <div class="stat-box"><span>Streaming Engines</span><strong>8</strong></div>
           <div class="stat-box"><span>Custom Titles</span><strong id="statCustomCount">0</strong></div>
           <div class="stat-box"><span>Watch History</span><strong id="statHistoryCount">0</strong></div>
         </div>
@@ -3071,11 +3069,9 @@
         vidsrc_buzz: 'VidSrc Buzz',
         vidlink: 'VidLink',
         vidcore: 'VidCore',
-        vixsrc: 'VixSrc',
         videm: 'Videm',
         vidsrc_mov: 'VidSrc Mov',
         vidsrc_me: 'VidSrc Me',
-        superembed: 'SuperEmbed',
         twoembed: '2Embed'
       };
 
@@ -3098,12 +3094,6 @@
             ? ('https://vidcore.io/tv/' + item.id + '/' + s + '/' + e + '?autoPlay=true&theme=E50914&nextButton=true')
             : ('https://vidcore.io/movie/' + item.id + '?autoPlay=true&theme=E50914');
         }
-        if (eng === 'vixsrc') {
-          const vixParams = 'primaryColor=E50914&secondaryColor=170000' + (lang ? ('&lang=' + encodeURIComponent(lang)) : '');
-          return type === 'tv'
-            ? ('https://vixsrc.to/tv/' + item.id + '/' + s + '/' + e + '?' + vixParams)
-            : ('https://vixsrc.to/movie/' + item.id + '?' + vixParams);
-        }
         if (eng === 'videm') {
           return type === 'tv'
             ? ('https://videm.cc/embed/tv/' + item.id + '/' + s + '/' + e)
@@ -3124,15 +3114,10 @@
             ? ('https://vidsrc.me/embed/tv?tmdb=' + item.id + '&season=' + s + '&episode=' + e)
             : ('https://vidsrc.me/embed/movie?tmdb=' + item.id);
         }
-        if (eng === 'superembed') {
-          return type === 'tv'
-            ? ('https://multiembed.mov/directstream.php?video_id=' + item.id + '&tmdb=1&s=' + s + '&e=' + e)
-            : ('https://multiembed.mov/directstream.php?video_id=' + item.id + '&tmdb=1');
-        }
         if (eng === 'twoembed') {
           return type === 'tv'
-            ? ('https://www.2embed.cc/embedtv/' + item.id + '&s=' + s + '&e=' + e)
-            : ('https://www.2embed.cc/embed/' + item.id);
+            ? ('https://www.2embed.skin/embedtv/' + item.id + '&s=' + s + '&e=' + e)
+            : ('https://www.2embed.skin/embed/' + item.id);
         }
         const base = (config.embedBase || 'https://nxsha.space').replace(/\/+$/, '');
         const path = type === 'tv'
@@ -3174,13 +3159,27 @@
         } catch (e) {}
       }
 
+      function loadPlayerIframeUrl(url) {
+        const oldFrame = $('playerIframe');
+        if (!oldFrame || !oldFrame.parentNode) return;
+        try { oldFrame.src = 'about:blank'; } catch (e) {}
+        const fresh = document.createElement('iframe');
+        fresh.id = 'playerIframe';
+        fresh.setAttribute('frameborder', '0');
+        fresh.setAttribute('allowfullscreen', '');
+        fresh.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media; accelerometer; gyroscope; clipboard-write');
+        fresh.setAttribute('referrerpolicy', 'origin');
+        fresh.src = url;
+        oldFrame.parentNode.replaceChild(fresh, oldFrame);
+      }
+
       function updatePlayerFrame() {
         if (!state.currentMedia) return;
         const eng = $('engineSelect').value || state.currentEngine || 'nxsha';
         state.currentEngine = eng;
         const isNxsha = eng === 'nxsha';
         $('serverSelect').style.display = isNxsha ? 'inline-block' : 'none';
-        $('langSelect').style.display = (isNxsha || eng === 'vixsrc') ? 'inline-block' : 'none';
+        $('langSelect').style.display = isNxsha ? 'inline-block' : 'none';
 
         const srv = $('serverSelect').value || state.currentServer;
         const lang = $('langSelect').value;
@@ -3188,7 +3187,7 @@
 
         const type = mediaType(state.currentMedia);
         const url = buildEmbedUrl(state.currentMedia, state.currentSeason, state.currentEpisode, srv, lang, eng);
-        $('playerIframe').src = url;
+        loadPlayerIframeUrl(url);
         $('downloadStreamBtn').href = buildDownloadUrl(state.currentMedia, state.currentSeason, state.currentEpisode);
 
         const sourceLabel = getActiveSourceLabel(eng, srv);
@@ -3320,7 +3319,7 @@
         clearTimeout(state.hudFadeTimer);
         $('epDrawerBackdrop').classList.remove('open');
         $('playerOverlay').classList.remove('open');
-        $('playerIframe').src = 'about:blank';
+        loadPlayerIframeUrl('about:blank');
         state.currentMedia = null;
         notifyNativePlayerMode(false);
         syncScrollLock();
