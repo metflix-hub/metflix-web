@@ -493,13 +493,14 @@
       border: none; background: #000; z-index: 1;
     }
     .player-reveal-strip {
-      position: absolute; top: 0; left: 0; right: 0; height: 34px;
+      position: absolute; top: 0; left: 0; right: 0;
+      height: calc(54px + env(safe-area-inset-top));
       z-index: 4; background: transparent;
     }
     .player-hud-top {
       position: absolute; top: 0; left: 0; right: 0; z-index: 6;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: max(12px, env(safe-area-inset-top)) 16px 26px;
+      padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 26px max(16px, env(safe-area-inset-left));
       background: linear-gradient(180deg, rgba(0,0,0,0.86) 0%, rgba(0,0,0,0.42) 68%, rgba(0,0,0,0) 100%);
       transition: opacity 0.25s ease, transform 0.25s ease;
       pointer-events: none;
@@ -544,6 +545,9 @@
     .ep-drawer-backdrop.open { display: flex; }
     .ep-drawer {
       width: min(390px, 90vw); height: 100%;
+      padding-top: env(safe-area-inset-top);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom);
       background: rgba(12,12,19,0.97); border-left: 1px solid rgba(255,255,255,0.12);
       display: flex; flex-direction: column; overflow: hidden;
     }
@@ -611,6 +615,7 @@
 
     .admin-shell {
       position: fixed; inset: 0; background: var(--bg); z-index: 1300;
+      padding-top: env(safe-area-inset-top);
       display: none; grid-template-columns: 240px 1fr; overflow: hidden;
     }
     .admin-shell.open { display: grid; }
@@ -663,16 +668,18 @@
       .search-box input, .field input, .field select, .field textarea { font-size: 16px; }
       .nav-links { display: none; }
       .bottom-nav { display: grid; }
-      .hero { min-height: 58vh; padding: calc(var(--header-h) + 20px) 16px 28px; }
+      .hero { min-height: 58vh; padding: calc(var(--header-h) + env(safe-area-inset-top) + 20px) 16px 28px; }
       main { padding: 8px 14px 146px; }
       .toast { bottom: calc(var(--bnav-h) + env(safe-area-inset-bottom) + 52px); }
       .media-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 11px; }
-      .details-hero { min-height: 48vh; padding: 14px 14px 20px; }
+      .details-hero { min-height: 48vh; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 20px max(14px, env(safe-area-inset-left)); }
       .details-body { padding: 6px 14px 48px; }
       .ep-card { flex: 0 0 218px; }
-      .player-hud-top { padding: 10px 10px 22px; gap: 6px; }
-      .hud-pill { height: 31px; padding: 0 9px; font-size: 11px; }
-      .hud-select { height: 31px; max-width: 112px; font-size: 11px; }
+      .player-hud-top { padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 22px max(10px, env(safe-area-inset-left)); gap: 6px; flex-wrap: wrap; }
+      .player-hud-right { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+      .player-hud-right::-webkit-scrollbar { display: none; }
+      .hud-pill { height: 31px; padding: 0 9px; font-size: 11px; flex-shrink: 0; }
+      .hud-select { height: 31px; max-width: 112px; font-size: 11px; flex-shrink: 0; }
       .admin-shell.open { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
       .admin-side { flex-direction: row; align-items: center; overflow-x: auto; padding: 10px; border-right: none; border-bottom: 1px solid var(--border); }
       .admin-brand, .admin-side-foot { display: none; }
@@ -1269,10 +1276,17 @@
       <div class="player-hud-right">
         <button type="button" class="hud-pill accent" id="playerEpisodesBtn" style="display:none;">Episodes</button>
         <button type="button" class="hud-pill" id="playerNextEpBtn" style="display:none;">Next &#9197;</button>
-        <select class="hud-select" id="engineSelect" aria-label="Streaming Engine" style="max-width:118px;">
+        <select class="hud-select" id="engineSelect" aria-label="Streaming Engine" style="max-width:128px;">
           <option value="nxsha">Nxsha (17)</option>
-          <option value="vidsrc_cc">Backup 1</option>
-          <option value="vidsrc_me">Backup 2</option>
+          <option value="vidsrc_buzz">VidSrc Buzz</option>
+          <option value="vidlink">VidLink</option>
+          <option value="vidcore">VidCore</option>
+          <option value="vixsrc">VixSrc</option>
+          <option value="videm">Videm</option>
+          <option value="vidsrc_mov">VidSrc Mov</option>
+          <option value="vidsrc_me">VidSrc Me</option>
+          <option value="superembed">SuperEmbed</option>
+          <option value="twoembed">2Embed</option>
         </select>
         <select class="hud-select" id="serverSelect" aria-label="Select Server"></select>
         <select class="hud-select" id="langSelect" aria-label="Default Audio" style="max-width:96px;">
@@ -1397,9 +1411,10 @@
     <div class="admin-main">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
         <h2 style="font-size:20px; font-weight:900;">Admin Control Center</h2>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-secondary btn-sm" id="returnToSiteTopBtn">Back to App</button>
           <button class="btn btn-primary btn-sm" id="exportCleanTopBtn">Export Clean index.html</button>
+          <button class="btn btn-secondary btn-sm" id="adminSignOutTopBtn">Sign Out</button>
         </div>
       </div>
 
@@ -1407,7 +1422,7 @@
       <div class="admin-panel active" id="tabOverview">
         <div class="stat-grid">
           <div class="stat-box"><span>Storage Version</span><strong>v9</strong></div>
-          <div class="stat-box"><span>Active Servers</span><strong>17</strong></div>
+          <div class="stat-box"><span>Streaming Engines</span><strong>10</strong></div>
           <div class="stat-box"><span>Custom Titles</span><strong id="statCustomCount">0</strong></div>
           <div class="stat-box"><span>Watch History</span><strong id="statHistoryCount">0</strong></div>
         </div>
@@ -1593,13 +1608,23 @@
         set(k, v) { try { localStorage.setItem(k, v); } catch (e) { _memStore[k] = v; } }
       };
 
+      function cloneDefaultConfig() {
+        const copy = Object.assign({}, DEFAULT_CONFIG);
+        copy.customTitles = Array.isArray(DEFAULT_CONFIG.customTitles)
+          ? DEFAULT_CONFIG.customTitles.map((x) => Object.assign({}, x))
+          : [];
+        return copy;
+      }
+
       function loadConfig() {
         try {
           const raw = SafeStorage.get(STORAGE_KEY);
-          if (!raw) return Object.assign({}, DEFAULT_CONFIG);
-          return Object.assign({}, DEFAULT_CONFIG, JSON.parse(raw));
+          if (!raw) return cloneDefaultConfig();
+          const merged = Object.assign(cloneDefaultConfig(), JSON.parse(raw));
+          if (!Array.isArray(merged.customTitles)) merged.customTitles = [];
+          return merged;
         } catch (e) {
-          return Object.assign({}, DEFAULT_CONFIG);
+          return cloneDefaultConfig();
         }
       }
 
@@ -1621,8 +1646,13 @@
         heroPool: FALLBACK_CATALOG.slice(0, 8),
         heroIdx: 0,
         detailsMedia: null,
+        detailsSeq: 0,
+        detailsPushedHistory: false,
         detailsSeasons: [],
+        detailsSeasonsForId: null,
         detailsSelectedSeason: 1,
+        playerSeasons: [],
+        playerSeasonsForId: null,
         seasonCache: {}, // key: `${tvId}_${seasonNum}` -> episodes array
         tvMetaCache: {}, // key: `${tvId}` -> TMDB tv details
         epViewMode: 'row',
@@ -1635,8 +1665,11 @@
         filterYear: '',
         filterRating: '',
         detailsTrailerKey: null,
+        actorSeq: 0,
         drawerSeason: 1,
         playerSeq: 0,
+        userChangedServer: false,
+        userChangedLang: false,
         hudFadeTimer: null,
         adminAuthed: false
       };
@@ -1668,9 +1701,17 @@
         }
       }, true);
 
-      function mediaTitle(m) { return m.title || m.name || 'Untitled'; }
-      function mediaYear(m) { return (m.release_date || m.first_air_date || '2025').slice(0, 4); }
-      function mediaType(m) { return m.media_type || (m.first_air_date ? 'tv' : 'movie'); }
+      function mediaTitle(m) { return (m && (m.title || m.name)) || 'Untitled'; }
+      function mediaYear(m) {
+        const d = (m && (m.release_date || m.first_air_date)) || '';
+        return d ? String(d).slice(0, 4) : '';
+      }
+      function mediaType(m) {
+        if (!m) return 'movie';
+        if (m.media_type === 'tv' || m.media_type === 'movie') return m.media_type;
+        if ('first_air_date' in m || ('name' in m && !('title' in m))) return 'tv';
+        return 'movie';
+      }
 
       function formatNiceDate(dateStr) {
         if (!dateStr || dateStr.length < 4) return '';
@@ -1693,18 +1734,29 @@
       /* ================================================================
          PER-SERIES PROGRESS, CONTINUE WATCHING & WATCHLIST PERSISTENCE
          ================================================================ */
+      function safeSeasonNum(val, fallback) {
+        if (val === undefined || val === null || val === '') return fallback;
+        const n = Number(val);
+        return (isFinite(n) && n >= 0) ? n : fallback;
+      }
+      function safeEpisodeNum(val, fallback) {
+        if (val === undefined || val === null || val === '') return fallback;
+        const n = Number(val);
+        return (isFinite(n) && n >= 1) ? n : fallback;
+      }
+
       function getSeriesProgressMap() {
         try { return JSON.parse(SafeStorage.get(SERIES_PROGRESS_KEY) || '{}'); } catch (e) { return {}; }
       }
       function getSeriesProgress(tvId) {
         const map = getSeriesProgressMap();
         const entry = map[String(tvId)];
-        if (entry && Number(entry.season) >= 1 && Number(entry.episode) >= 1) {
+        if (entry && isFinite(Number(entry.season)) && Number(entry.season) >= 0 && Number(entry.episode) >= 1) {
           return { season: Number(entry.season), episode: Number(entry.episode), epTitle: entry.epTitle || '' };
         }
         // Fallback check inside watch history for older saved entries
         const hist = getHistory().find((x) => String(x.id) === String(tvId) && mediaType(x) === 'tv');
-        if (hist && Number(hist.season) >= 1 && Number(hist.episode) >= 1) {
+        if (hist && isFinite(Number(hist.season)) && Number(hist.season) >= 0 && Number(hist.episode) >= 1) {
           return { season: Number(hist.season), episode: Number(hist.episode), epTitle: hist.epTitle || '' };
         }
         return null;
@@ -1712,8 +1764,8 @@
       function saveSeriesProgress(tvId, season, episode, epTitle) {
         const map = getSeriesProgressMap();
         map[String(tvId)] = {
-          season: Math.max(1, Number(season) || 1),
-          episode: Math.max(1, Number(episode) || 1),
+          season: safeSeasonNum(season, 1),
+          episode: safeEpisodeNum(episode, 1),
           epTitle: epTitle || '',
           updatedAt: Date.now()
         };
@@ -1725,8 +1777,8 @@
       }
       function saveHistory(item, season, episode, epTitle) {
         const type = mediaType(item);
-        const s = Math.max(1, Number(season) || 1);
-        const e = Math.max(1, Number(episode) || 1);
+        const s = safeSeasonNum(season, 1);
+        const e = safeEpisodeNum(episode, 1);
         if (type === 'tv') {
           saveSeriesProgress(item.id, s, e, epTitle);
         }
@@ -1748,6 +1800,7 @@
         list = list.slice(0, 20);
         SafeStorage.set(HISTORY_KEY, JSON.stringify(list));
         renderContinueWatching();
+        renderWatchlist();
       }
 
       function getWatchlist() {
@@ -1799,7 +1852,7 @@
       function markEpisodeWatched(tvId, season, episode) {
         const map = getWatchedMap();
         const key = String(tvId);
-        const tag = 'S' + Math.max(1, Number(season) || 1) + 'E' + Math.max(1, Number(episode) || 1);
+        const tag = 'S' + safeSeasonNum(season, 1) + 'E' + safeEpisodeNum(episode, 1);
         const arr = Array.isArray(map[key]) ? map[key] : [];
         if (!arr.includes(tag)) {
           arr.push(tag);
@@ -1810,7 +1863,7 @@
       function toggleEpisodeWatched(tvId, season, episode) {
         const map = getWatchedMap();
         const key = String(tvId);
-        const tag = 'S' + Math.max(1, Number(season) || 1) + 'E' + Math.max(1, Number(episode) || 1);
+        const tag = 'S' + safeSeasonNum(season, 1) + 'E' + safeEpisodeNum(episode, 1);
         let arr = Array.isArray(map[key]) ? map[key] : [];
         let nowWatched = false;
         if (arr.includes(tag)) {
@@ -1842,8 +1895,8 @@
         list.forEach((item) => {
           const isTv = mediaType(item) === 'tv';
           const saved = isTv ? getSeriesProgress(item.id) : null;
-          const s = saved ? saved.season : (item.season || 1);
-          const e = saved ? saved.episode : (item.episode || 1);
+          const s = saved ? saved.season : safeSeasonNum(item.season, 1);
+          const e = saved ? saved.episode : safeEpisodeNum(item.episode, 1);
           const epLabel = 'S' + s + ' • E' + e;
           const card = document.createElement('div');
           card.className = 'cw-card';
@@ -1855,8 +1908,8 @@
               '<button type="button" class="cw-info-btn" title="Episodes &amp; Details" aria-label="Details">i</button>' +
             '</div>' +
             '<div class="cw-info">' +
-              '<div class="cw-title">' + escapeHtml(item.title) + '</div>' +
-              '<div class="cw-meta">' + (isTv ? (epLabel + (saved && saved.epTitle ? ' — ' + escapeHtml(saved.epTitle) : '')) : ('Movie • ' + mediaYear(item))) + '</div>' +
+              '<div class="cw-title">' + escapeHtml(mediaTitle(item)) + '</div>' +
+              '<div class="cw-meta">' + (isTv ? (epLabel + (saved && saved.epTitle ? ' — ' + escapeHtml(saved.epTitle) : '')) : ('Movie' + (mediaYear(item) ? (' • ' + mediaYear(item)) : ''))) + '</div>' +
               '<div class="cw-bar"><span></span></div>' +
             '</div>';
           card.querySelector('.cw-remove-btn').onclick = (ev) => {
@@ -1897,8 +1950,8 @@
               (saved ? '<span class="cw-ep-pill">S' + saved.season + ' • E' + saved.episode + '</span>' : '') +
             '</div>' +
             '<div class="cw-info">' +
-              '<div class="cw-title">' + escapeHtml(item.title) + '</div>' +
-              '<div class="cw-meta">' + (isTv ? 'TV Series' : 'Movie') + ' • ' + mediaYear(item) + '</div>' +
+              '<div class="cw-title">' + escapeHtml(mediaTitle(item)) + '</div>' +
+              '<div class="cw-meta">' + (isTv ? 'TV Series' : 'Movie') + (mediaYear(item) ? (' • ' + mediaYear(item)) : '') + '</div>' +
             '</div>';
           card.onclick = () => openDetails(item);
           row.appendChild(card);
@@ -1951,7 +2004,7 @@
         const rating = item.vote_average ? Number(item.vote_average).toFixed(1) : '8.0';
         $('heroMeta').innerHTML =
           '<span class="rating-pill">&#9733; ' + rating + '</span>' +
-          '<span>' + mediaYear(item) + '</span>' +
+          (mediaYear(item) ? ('<span>' + mediaYear(item) + '</span>') : '') +
           '<span>' + (mediaType(item) === 'tv' ? 'TV Series' : 'Movie') + '</span>' +
           '<span>HD / Multi-Lang</span>';
         $('heroOverview').textContent = item.overview || 'Stream in full HD with multi-language audio and 17 fast servers.';
@@ -1973,7 +2026,7 @@
           '</div>' +
           '<div class="card-body">' +
             '<div class="card-title">' + escapeHtml(mediaTitle(item)) + '</div>' +
-            '<div class="card-sub"><span>' + mediaYear(item) + '</span><span>' + (type === 'tv' ? 'Series' : 'Movie') + '</span></div>' +
+            '<div class="card-sub"><span>' + (mediaYear(item) || 'TBA') + '</span><span>' + (type === 'tv' ? 'Series' : 'Movie') + '</span></div>' +
           '</div>';
         card.onclick = () => openDetails(item);
         return card;
@@ -1981,7 +2034,16 @@
 
       function renderGrid(items, append) {
         const grid = $('mediaGrid');
-        if (!append) grid.innerHTML = '';
+        if (!append) {
+          grid.innerHTML = '';
+        } else if (items && items.length) {
+          const emptyMsg = grid.querySelector('.empty-grid-msg');
+          if (emptyMsg) emptyMsg.remove();
+        }
+        if (!append && (!items || !items.length)) {
+          grid.innerHTML = '<div class="empty-grid-msg" style="grid-column:1/-1;text-align:center;padding:36px 16px;color:var(--muted);font-size:13.5px;">No matching movies or series found. Try clearing filters or searching another title.</div>';
+          return;
+        }
         const frag = document.createDocumentFragment();
         items.forEach((m) => frag.appendChild(createCard(m)));
         grid.appendChild(frag);
@@ -2017,7 +2079,10 @@
           if (Number(item.vote_average || 0) < Number(state.filterRating)) return false;
         }
         if (state.filterYear) {
-          const y = Number(mediaYear(item));
+          const yStr = mediaYear(item);
+          if (!yStr) return false;
+          const y = Number(yStr);
+          if (!isFinite(y)) return false;
           if (state.filterYear === '2020s') { if (y < 2020 || y > 2022) return false; }
           else if (state.filterYear === '2010s') { if (y < 2010 || y > 2019) return false; }
           else if (state.filterYear === 'classic') { if (y >= 2010) return false; }
@@ -2200,7 +2265,7 @@
               '</div>' +
               '<div class="card-body">' +
                 '<div class="card-title">' + escapeHtml(mediaTitle(item)) + '</div>' +
-                '<div class="card-sub"><span>' + mediaYear(item) + '</span><span>' + (type === 'tv' ? 'Series' : 'Movie') + '</span></div>' +
+                '<div class="card-sub"><span>' + (mediaYear(item) || 'TBA') + '</span><span>' + (type === 'tv' ? 'Series' : 'Movie') + '</span></div>' +
               '</div>';
             card.onclick = () => openDetails(item);
             frag.appendChild(card);
@@ -2266,13 +2331,18 @@
           state.hindiSeriesDone = false;
           updateHomeShelvesVisibility();
           $('gridHeading').textContent = state.query ? ('Search: "' + state.query + '"') : (CAT_LABELS[state.category] || 'Browse');
-          const instant = getFilteredFallback(state.category, state.query);
-          renderGrid(instant, false);
-          $('gridCount').textContent = 'Showing ' + instant.length + ' titles';
-          if (!state.query && instant.length) {
-            state.heroPool = instant.slice(0, 10);
-            state.heroIdx = 0;
-            renderHero(state.heroPool[0]);
+          if (state.query) {
+            $('mediaGrid').innerHTML = '<div class="empty-grid-msg" style="grid-column:1/-1;text-align:center;padding:36px 16px;color:var(--muted);font-size:13.5px;">Searching for "' + escapeHtml(state.query) + '"...</div>';
+            $('gridCount').textContent = 'Searching TMDB...';
+          } else {
+            const instant = getFilteredFallback(state.category, state.query);
+            renderGrid(instant, false);
+            $('gridCount').textContent = 'Showing ' + instant.length + ' titles';
+            if (instant.length) {
+              state.heroPool = instant.slice(0, 10);
+              state.heroIdx = 0;
+              renderHero(state.heroPool[0]);
+            }
           }
         } else if (state.category === 'hindi_series' && !state.query) {
           if (state.hindiSeriesDone) return;
@@ -2290,7 +2360,7 @@
           if (state.category === 'hindi_series' && !state.query) {
             const batch = [];
             let attempts = 0;
-            while (batch.length < 14 && attempts < 5 && !state.hindiSeriesDone) {
+            while (batch.length < 14 && attempts < (batch.length ? 5 : 8) && !state.hindiSeriesDone) {
               attempts++;
               // When we reach Tier 4 (typical Hindi daily TV serials), flush any deferred daily serials first
               if (state.hindiSeriesTier === 4 && state.hindiSeriesDeferred.length) {
@@ -2371,23 +2441,33 @@
             $('gridCount').textContent = tierNote + ' (' + state.items.length + ' titles)';
             state.page++;
           } else {
-            const url = buildTmdbEndpoint(state.category, state.page, state.query);
-            const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
-            if (!res.ok) throw new Error('TMDB ' + res.status);
-            const data = await res.json();
-            if (seq !== state.fetchSeq) return;
+            let results = [];
+            let scanAttempts = 0;
+            const maxScans = (state.query && (state.filterYear || state.filterRating)) ? 3 : 1;
+            while (scanAttempts < maxScans) {
+              scanAttempts++;
+              const url = buildTmdbEndpoint(state.category, state.page, state.query);
+              const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+              if (!res.ok) throw new Error('TMDB ' + res.status);
+              const data = await res.json();
+              if (seq !== state.fetchSeq) return;
 
-            let results = (data.results || []).filter((x) => x.media_type !== 'person' && (x.poster_path || x.backdrop_path));
-            if (state.query && (state.filterYear || state.filterRating)) {
-              results = results.filter(matchesClientFilters);
+              let pageItems = (data.results || []).filter((x) => x.media_type !== 'person' && (x.poster_path || x.backdrop_path));
+              if (state.query && (state.filterYear || state.filterRating)) {
+                pageItems = pageItems.filter(matchesClientFilters);
+              }
+              if (!state.query) {
+                if (state.category === 'movie' || state.category === 'hindi' || state.category === 'action' || state.category === 'scifi' || state.category === 'horror') {
+                  pageItems = pageItems.map((x) => Object.assign({ media_type: 'movie' }, x));
+                } else if (state.category === 'tv' || state.category === 'anime' || state.category === 'kdrama') {
+                  pageItems = pageItems.map((x) => Object.assign({ media_type: 'tv' }, x));
+                }
+              }
+              results = results.concat(pageItems);
+              state.totalPages = Math.min(data.total_pages || 1, 500);
+              if (results.length > 0 || state.page >= state.totalPages) break;
+              state.page++;
             }
-            if (state.category === 'movie' || state.category === 'hindi' || state.category === 'action' || state.category === 'scifi' || state.category === 'horror') {
-              results = results.map((x) => Object.assign({ media_type: 'movie' }, x));
-            } else if (state.category === 'tv' || state.category === 'anime' || state.category === 'kdrama') {
-              results = results.map((x) => Object.assign({ media_type: 'tv' }, x));
-            }
-
-            state.totalPages = Math.min(data.total_pages || 500, 500);
 
             if (reset) {
               const pinned = (!state.query && state.category === 'trending' && Array.isArray(config.customTitles)) ? config.customTitles : [];
@@ -2470,6 +2550,7 @@
               air_date: ''
             });
           }
+          fallback._isFallback = true;
           return fallback;
         }
       }
@@ -2477,10 +2558,12 @@
       function normalizeSeasonsList(meta) {
         if (meta && Array.isArray(meta.seasons) && meta.seasons.length) {
           const regular = meta.seasons.filter((s) => Number(s.season_number) > 0);
+          const withEps = regular.filter((s) => s.episode_count === undefined || Number(s.episode_count) > 0);
+          if (withEps.length) return withEps;
           if (regular.length) return regular;
           return meta.seasons;
         }
-        const count = (meta && Number(meta.number_of_seasons)) || 6;
+        const count = (meta && Number(meta.number_of_seasons)) || 1;
         const arr = [];
         for (let i = 1; i <= count; i++) arr.push({ season_number: i, name: 'Season ' + i, episode_count: 10 });
         return arr;
@@ -2506,9 +2589,13 @@
             playBtn.onclick = () => openPlayer(item, saved.season, saved.episode, saved.epTitle);
             dlBtn.href = buildDownloadUrl(item, saved.season, saved.episode);
           } else {
-            playBtn.innerHTML = '&#9654; Play First Episode';
-            playBtn.onclick = () => openPlayer(item, state.detailsSelectedSeason || 1, 1, '');
-            dlBtn.href = buildDownloadUrl(item, state.detailsSelectedSeason || 1, 1);
+            const selS = safeSeasonNum(state.detailsSelectedSeason, 1);
+            const cached = state.seasonCache[item.id + '_' + selS];
+            const firstEp = (cached && cached.length && Number(cached[0].episode_number)) || 1;
+            const firstTitle = (cached && cached.length && cached[0].name) || '';
+            playBtn.innerHTML = selS === 1 && firstEp === 1 ? '&#9654; Play First Episode' : ('&#9654; Play S' + selS + ' • E' + firstEp);
+            playBtn.onclick = () => openPlayer(item, selS, firstEp, firstTitle);
+            dlBtn.href = buildDownloadUrl(item, selS, firstEp);
           }
         } else {
           playBtn.innerHTML = '&#9654; Watch Movie';
@@ -2522,8 +2609,11 @@
         const rawRating = Number((meta && meta.vote_average) || item.vote_average || 8.0);
         const rating = (isFinite(rawRating) && rawRating > 0 ? rawRating : 8.0).toFixed(1);
         const dateStr = formatNiceDate((meta && (meta.release_date || meta.first_air_date)) || item.release_date || item.first_air_date || '');
+        const seasonCount = isTv
+          ? (Number(meta && meta.number_of_seasons) || (state.detailsSeasonsForId === String(item.id) ? state.detailsSeasons.length : 0))
+          : 0;
         const extra = isTv
-          ? (((meta && meta.number_of_seasons) || state.detailsSeasons.length || 1) + (((meta && meta.number_of_seasons) === 1) ? ' Season' : ' Seasons'))
+          ? (seasonCount > 0 ? (seasonCount + (seasonCount === 1 ? ' Season' : ' Seasons')) : '')
           : formatRuntime(meta && meta.runtime);
         const saved = isTv ? getSeriesProgress(item.id) : null;
 
@@ -2563,13 +2653,17 @@
 
       async function selectDetailsSeason(seasonNum) {
         if (!state.detailsMedia) return;
+        const targetId = String(state.detailsMedia.id);
+        const dSeq = state.detailsSeq;
         state.detailsSelectedSeason = Number(seasonNum);
         renderSeasonPills(state.detailsSeasons, seasonNum);
+        updateDetailsPrimaryCta(state.detailsMedia);
         const listEl = $('episodesList');
         listEl.innerHTML = '<div class="ep-loading">Loading Season ' + seasonNum + ' episodes...</div>';
         const episodes = await fetchSeasonEpisodes(state.detailsMedia.id, seasonNum);
-        if (!state.detailsMedia || state.detailsSelectedSeason !== Number(seasonNum)) return;
+        if (dSeq !== state.detailsSeq || !state.detailsMedia || String(state.detailsMedia.id) !== targetId || state.detailsSelectedSeason !== Number(seasonNum)) return;
         renderEpisodeCards(state.detailsMedia, seasonNum, episodes);
+        updateDetailsPrimaryCta(state.detailsMedia);
       }
 
       function renderEpisodeCards(item, seasonNum, episodes) {
@@ -2640,7 +2734,7 @@
         }
       }
 
-      function renderSimilarMovies(meta) {
+      function renderSimilarMovies(meta, fallbackType) {
         const row = $('similarMoviesRow');
         row.innerHTML = '';
         const recs = (meta && meta.recommendations && Array.isArray(meta.recommendations.results))
@@ -2652,7 +2746,8 @@
         }
         $('detailsMovieExtras').style.display = 'block';
         recs.forEach((m) => {
-          const item = Object.assign({ media_type: 'movie' }, m);
+          const inferred = m.media_type || fallbackType || mediaType(m);
+          const item = Object.assign({ media_type: inferred }, m);
           const card = document.createElement('div');
           card.className = 'cw-card';
           card.innerHTML =
@@ -2661,7 +2756,7 @@
             '</div>' +
             '<div class="cw-info">' +
               '<div class="cw-title">' + escapeHtml(mediaTitle(item)) + '</div>' +
-              '<div class="cw-meta">&#9733; ' + (item.vote_average ? Number(item.vote_average).toFixed(1) : '7.5') + ' • ' + mediaYear(item) + '</div>' +
+              '<div class="cw-meta">&#9733; ' + (item.vote_average ? Number(item.vote_average).toFixed(1) : '7.5') + (mediaYear(item) ? (' • ' + mediaYear(item)) : '') + '</div>' +
             '</div>';
           card.onclick = () => openDetails(item, true);
           row.appendChild(card);
@@ -2689,6 +2784,7 @@
       }
 
       function closeTrailerModal() {
+        if (!$('trailerOverlay').classList.contains('open')) return;
         $('trailerOverlay').classList.remove('open');
         $('trailerIframe').src = 'about:blank';
         syncScrollLock();
@@ -2720,6 +2816,7 @@
 
       async function openActorModal(person) {
         if (!person || !person.id) return;
+        const aSeq = ++state.actorSeq;
         $('actorAvatarImg').src = imgUrl(person.profile_path, 'w185');
         $('actorModalName').textContent = person.name || 'Actor';
         $('actorModalSub').textContent = 'Loading movies & series...';
@@ -2732,6 +2829,7 @@
           const res = await fetch(url);
           if (!res.ok) throw new Error('actor ' + res.status);
           const data = await res.json();
+          if (aSeq !== state.actorSeq || !$('actorOverlay').classList.contains('open')) return;
           const seen = new Set();
           const credits = (data.cast || [])
             .filter((x) => (x.media_type === 'movie' || x.media_type === 'tv') && (x.poster_path || x.backdrop_path))
@@ -2762,12 +2860,14 @@
           });
           grid.appendChild(frag);
         } catch (e) {
+          if (aSeq !== state.actorSeq) return;
           $('actorModalSub').textContent = 'Could not load filmography';
           $('actorCreditsGrid').innerHTML = '<div class="ep-loading">Unable to load credits right now.</div>';
         }
       }
 
       function closeActorModal() {
+        state.actorSeq++;
         $('actorOverlay').classList.remove('open');
         syncScrollLock();
       }
@@ -2830,6 +2930,13 @@
           if (data.e && typeof data.e === 'object') SafeStorage.set(WATCHED_EPS_KEY, JSON.stringify(data.e));
           renderContinueWatching();
           renderWatchlist();
+          if (state.items && state.items.length) renderGrid(state.items, false);
+          if (state.detailsMedia) {
+            updateWatchlistBtnState(state.detailsMedia);
+            updateDetailsPrimaryCta(state.detailsMedia);
+            const t = mediaType(state.detailsMedia);
+            renderDetailsMeta(state.detailsMedia, state.tvMetaCache[t + '_' + state.detailsMedia.id] || null);
+          }
           closeSyncModal();
           showToast('Backup restored! Watchlist & progress synced.');
         } catch (e) {
@@ -2838,8 +2945,13 @@
       }
 
       async function openDetails(item, replaceHistory) {
+        const dSeq = ++state.detailsSeq;
         state.detailsMedia = item;
         const isTv = mediaType(item) === 'tv';
+        if (state.detailsSeasonsForId !== String(item.id)) {
+          state.detailsSeasons = [];
+          state.detailsSeasonsForId = null;
+        }
         const saved = isTv ? getSeriesProgress(item.id) : null;
         state.detailsSelectedSeason = saved ? saved.season : 1;
 
@@ -2878,11 +2990,12 @@
             history.replaceState({ view: 'details' }, '', targetHash);
           } else {
             history.pushState({ view: 'details' }, '', targetHash);
+            state.detailsPushedHistory = true;
           }
         } catch (e) {}
 
         const meta = await fetchMediaDetails(item);
-        if (!state.detailsMedia || String(state.detailsMedia.id) !== String(item.id)) return;
+        if (dSeq !== state.detailsSeq || !state.detailsMedia || String(state.detailsMedia.id) !== String(item.id)) return;
 
         if (meta) {
           if (meta.backdrop_path) {
@@ -2899,6 +3012,7 @@
 
         if (isTv) {
           state.detailsSeasons = normalizeSeasonsList(meta);
+          state.detailsSeasonsForId = String(item.id);
           const hasSavedSeason = state.detailsSeasons.some((s) => Number(s.season_number) === state.detailsSelectedSeason);
           if (!hasSavedSeason && state.detailsSeasons.length) {
             state.detailsSelectedSeason = Number(state.detailsSeasons[0].season_number);
@@ -2906,10 +3020,11 @@
           renderDetailsMeta(item, meta);
           updateDetailsPrimaryCta(item);
           selectDetailsSeason(state.detailsSelectedSeason);
+          renderSimilarMovies(meta, 'tv');
         } else {
           renderDetailsMeta(item, meta);
           updateDetailsPrimaryCta(item);
-          renderSimilarMovies(meta);
+          renderSimilarMovies(meta, 'movie');
         }
       }
 
@@ -2929,31 +3044,95 @@
       function closeDetails(fromPopState) {
         const overlay = $('detailsOverlay');
         if (!overlay.classList.contains('open')) return;
+        state.detailsSeq++;
+        closeTrailerModal();
+        closeActorModal();
         overlay.classList.remove('open');
         state.detailsMedia = null;
         syncScrollLock();
+        const hadPushed = state.detailsPushedHistory;
+        state.detailsPushedHistory = false;
         if (!fromPopState && location.hash.startsWith('#title-')) {
-          try { history.back(); } catch (e) {}
+          try {
+            if (hadPushed) {
+              history.back();
+            } else {
+              history.replaceState(null, '', location.pathname);
+            }
+          } catch (e) {}
         }
       }
 
       /* ================================================================
          FULL-SCREEN VIDEO PLAYER + IN-PLAYER EPISODE SWITCHER DRAWER
          ================================================================ */
+      const ENGINE_LABELS = {
+        nxsha: 'Nxsha',
+        vidsrc_buzz: 'VidSrc Buzz',
+        vidlink: 'VidLink',
+        vidcore: 'VidCore',
+        vixsrc: 'VixSrc',
+        videm: 'Videm',
+        vidsrc_mov: 'VidSrc Mov',
+        vidsrc_me: 'VidSrc Me',
+        superembed: 'SuperEmbed',
+        twoembed: '2Embed'
+      };
+
+      function getActiveSourceLabel(eng, srv) {
+        return eng === 'nxsha' ? (srv || state.currentServer) : (ENGINE_LABELS[eng] || eng);
+      }
+
       function buildEmbedUrl(item, season, episode, serverName, lang, engine) {
         const eng = engine || state.currentEngine || 'nxsha';
         const type = mediaType(item);
-        const s = season || 1;
-        const e = episode || 1;
-        if (eng === 'vidsrc_cc') {
+        const s = safeSeasonNum(season, 1);
+        const e = safeEpisodeNum(episode, 1);
+        if (eng === 'vidlink') {
           return type === 'tv'
-            ? ('https://vidsrc.cc/v2/embed/tv/' + item.id + '/' + s + '/' + e)
-            : ('https://vidsrc.cc/v2/embed/movie/' + item.id);
+            ? ('https://vidlink.pro/tv/' + item.id + '/' + s + '/' + e)
+            : ('https://vidlink.pro/movie/' + item.id);
+        }
+        if (eng === 'vidcore') {
+          return type === 'tv'
+            ? ('https://vidcore.io/tv/' + item.id + '/' + s + '/' + e + '?autoPlay=true&theme=E50914&nextButton=true')
+            : ('https://vidcore.io/movie/' + item.id + '?autoPlay=true&theme=E50914');
+        }
+        if (eng === 'vixsrc') {
+          const vixParams = 'primaryColor=E50914&secondaryColor=170000' + (lang ? ('&lang=' + encodeURIComponent(lang)) : '');
+          return type === 'tv'
+            ? ('https://vixsrc.to/tv/' + item.id + '/' + s + '/' + e + '?' + vixParams)
+            : ('https://vixsrc.to/movie/' + item.id + '?' + vixParams);
+        }
+        if (eng === 'videm') {
+          return type === 'tv'
+            ? ('https://videm.cc/embed/tv/' + item.id + '/' + s + '/' + e)
+            : ('https://videm.cc/embed/movie/' + item.id);
+        }
+        if (eng === 'vidsrc_buzz') {
+          return type === 'tv'
+            ? ('https://vidsrc.buzz/embed/tv/' + item.id + '/' + s + '/' + e)
+            : ('https://vidsrc.buzz/embed/movie/' + item.id);
+        }
+        if (eng === 'vidsrc_mov') {
+          return type === 'tv'
+            ? ('https://vidsrc.mov/embed/tv/' + item.id + '/' + s + '/' + e)
+            : ('https://vidsrc.mov/embed/movie/' + item.id);
         }
         if (eng === 'vidsrc_me') {
           return type === 'tv'
             ? ('https://vidsrc.me/embed/tv?tmdb=' + item.id + '&season=' + s + '&episode=' + e)
             : ('https://vidsrc.me/embed/movie?tmdb=' + item.id);
+        }
+        if (eng === 'superembed') {
+          return type === 'tv'
+            ? ('https://multiembed.mov/directstream.php?video_id=' + item.id + '&tmdb=1&s=' + s + '&e=' + e)
+            : ('https://multiembed.mov/directstream.php?video_id=' + item.id + '&tmdb=1');
+        }
+        if (eng === 'twoembed') {
+          return type === 'tv'
+            ? ('https://www.2embed.cc/embedtv/' + item.id + '&s=' + s + '&e=' + e)
+            : ('https://www.2embed.cc/embed/' + item.id);
         }
         const base = (config.embedBase || 'https://nxsha.space').replace(/\/+$/, '');
         const path = type === 'tv'
@@ -2972,7 +3151,7 @@
         const base = (config.embedBase || 'https://nxsha.space').replace(/\/+$/, '');
         const type = mediaType(item);
         return type === 'tv'
-          ? (base + '/dl/tv/' + item.id + '/' + (season || 1) + '/' + (episode || 1))
+          ? (base + '/dl/tv/' + item.id + '/' + safeSeasonNum(season, 1) + '/' + safeEpisodeNum(episode, 1))
           : (base + '/dl/movie/' + item.id);
       }
 
@@ -3001,6 +3180,7 @@
         state.currentEngine = eng;
         const isNxsha = eng === 'nxsha';
         $('serverSelect').style.display = isNxsha ? 'inline-block' : 'none';
+        $('langSelect').style.display = (isNxsha || eng === 'vixsrc') ? 'inline-block' : 'none';
 
         const srv = $('serverSelect').value || state.currentServer;
         const lang = $('langSelect').value;
@@ -3011,7 +3191,7 @@
         $('playerIframe').src = url;
         $('downloadStreamBtn').href = buildDownloadUrl(state.currentMedia, state.currentSeason, state.currentEpisode);
 
-        const sourceLabel = isNxsha ? srv : (eng === 'vidsrc_cc' ? 'Backup 1 (VidSrc)' : 'Backup 2 (Multi)');
+        const sourceLabel = getActiveSourceLabel(eng, srv);
         $('playerTitle').textContent = mediaTitle(state.currentMedia);
         const epPart = type === 'tv'
           ? ('S' + state.currentSeason + ' • E' + state.currentEpisode + (state.currentEpTitle ? (' — ' + state.currentEpTitle) : '') + ' • ')
@@ -3029,11 +3209,32 @@
           updateDetailsPrimaryCta(state.detailsMedia);
           const meta = state.tvMetaCache[type + '_' + state.detailsMedia.id] || null;
           renderDetailsMeta(state.detailsMedia, meta);
-          if (type === 'tv' && state.detailsSelectedSeason === state.currentSeason) {
-            const cachedEps = state.seasonCache[state.detailsMedia.id + '_' + state.currentSeason];
-            if (cachedEps) renderEpisodeCards(state.detailsMedia, state.currentSeason, cachedEps);
+          if (type === 'tv') {
+            if (state.detailsSelectedSeason !== state.currentSeason) {
+              selectDetailsSeason(state.currentSeason);
+            } else {
+              const cachedEps = state.seasonCache[state.detailsMedia.id + '_' + state.currentSeason];
+              if (cachedEps) renderEpisodeCards(state.detailsMedia, state.currentSeason, cachedEps);
+            }
           }
         }
+      }
+
+      async function ensurePlayerSeasonsLoaded(item, pSeq) {
+        const mediaId = String(item.id);
+        if (state.playerSeasonsForId === mediaId && state.playerSeasons.length) {
+          return state.playerSeasons;
+        }
+        if (state.detailsSeasonsForId === mediaId && state.detailsSeasons.length) {
+          state.playerSeasons = state.detailsSeasons.slice();
+          state.playerSeasonsForId = mediaId;
+          return state.playerSeasons;
+        }
+        const meta = await fetchMediaDetails(item);
+        if (pSeq !== state.playerSeq || !state.currentMedia || String(state.currentMedia.id) !== mediaId) return null;
+        state.playerSeasons = normalizeSeasonsList(meta);
+        state.playerSeasonsForId = mediaId;
+        return state.playerSeasons;
       }
 
       function openPlayer(item, season, episode, epTitle) {
@@ -3041,13 +3242,45 @@
         const isTv = mediaType(item) === 'tv';
         const saved = isTv ? getSeriesProgress(item.id) : null;
         state.currentMedia = item;
-        state.currentSeason = isTv ? (Number(season) || (saved ? saved.season : 1)) : 1;
-        state.currentEpisode = isTv ? (Number(episode) || (saved ? saved.episode : 1)) : 1;
-        state.currentEpTitle = epTitle || (saved && saved.season === state.currentSeason && saved.episode === state.currentEpisode ? saved.epTitle : '');
-        state.currentServer = state.currentServer || config.embedServer || NXSHA_SERVERS[0];
+        // Sync latest native APK / Admin storage settings before building stream URL
+        const latestCfg = loadConfig();
+        config.embedBase = latestCfg.embedBase;
+        config.embedServer = latestCfg.embedServer;
+        config.defaultLang = latestCfg.defaultLang;
+        config.defaultSub = latestCfg.defaultSub;
+        config.defaultQuality = latestCfg.defaultQuality;
+        config.oneServer = latestCfg.oneServer;
+        config.keepServerOnError = latestCfg.keepServerOnError;
 
+        const hasExplicitSeason = season !== undefined && season !== null && season !== '' && isFinite(Number(season)) && Number(season) >= 0;
+        const hasExplicitEp = episode !== undefined && episode !== null && episode !== '' && isFinite(Number(episode)) && Number(episode) >= 1;
+        state.currentSeason = isTv ? (hasExplicitSeason ? Number(season) : (saved ? saved.season : 1)) : 1;
+        state.currentEpisode = isTv ? (hasExplicitEp ? Number(episode) : (saved ? saved.episode : 1)) : 1;
+        state.currentEpTitle = epTitle || (saved && saved.season === state.currentSeason && saved.episode === state.currentEpisode ? saved.epTitle : '');
+        if (!state.userChangedServer) {
+          state.currentServer = config.embedServer || NXSHA_SERVERS[0];
+        } else {
+          state.currentServer = state.currentServer || config.embedServer || NXSHA_SERVERS[0];
+        }
+
+        if (isTv) {
+          if (state.detailsSeasonsForId === String(item.id) && state.detailsSeasons.length) {
+            state.playerSeasons = state.detailsSeasons.slice();
+            state.playerSeasonsForId = String(item.id);
+          } else if (state.playerSeasonsForId !== String(item.id)) {
+            state.playerSeasons = [];
+            state.playerSeasonsForId = null;
+          }
+        } else {
+          state.playerSeasons = [];
+          state.playerSeasonsForId = null;
+        }
+
+        $('engineSelect').value = ENGINE_LABELS[state.currentEngine] ? state.currentEngine : 'nxsha';
         $('serverSelect').value = NXSHA_SERVERS.includes(state.currentServer) ? state.currentServer : NXSHA_SERVERS[0];
-        $('langSelect').value = $('langSelect').value !== undefined ? $('langSelect').value : (config.defaultLang !== undefined ? config.defaultLang : 'hi');
+        if (!state.userChangedLang) {
+          $('langSelect').value = config.defaultLang !== undefined ? config.defaultLang : 'hi';
+        }
         $('playerEpisodesBtn').style.display = isTv ? 'inline-flex' : 'none';
         $('playerNextEpBtn').style.display = isTv ? 'inline-flex' : 'none';
 
@@ -3067,15 +3300,14 @@
 
         // Preload series metadata in background so Episodes drawer & Next Ep work even when launched from Continue Watching
         if (isTv) {
-          fetchMediaDetails(item).then((meta) => {
-            if (pSeq !== state.playerSeq || !state.currentMedia || String(state.currentMedia.id) !== String(item.id)) return;
-            state.detailsSeasons = normalizeSeasonsList(meta);
+          ensurePlayerSeasonsLoaded(item, pSeq).then((seasons) => {
+            if (!seasons || pSeq !== state.playerSeq || !state.currentMedia || String(state.currentMedia.id) !== String(item.id)) return;
             fetchSeasonEpisodes(item.id, state.currentSeason).then((eps) => {
               if (pSeq !== state.playerSeq || !state.currentMedia || String(state.currentMedia.id) !== String(item.id)) return;
               const found = eps.find((x) => Number(x.episode_number) === state.currentEpisode);
               if (found && found.name && !state.currentEpTitle) {
                 state.currentEpTitle = found.name;
-                $('playerSub').textContent = 'S' + state.currentSeason + ' • E' + state.currentEpisode + ' — ' + found.name + ' • ' + state.currentServer;
+                $('playerSub').textContent = 'S' + state.currentSeason + ' • E' + state.currentEpisode + ' — ' + found.name + ' • ' + getActiveSourceLabel(state.currentEngine, state.currentServer);
                 saveHistory(state.currentMedia, state.currentSeason, state.currentEpisode, found.name);
               }
             });
@@ -3102,25 +3334,28 @@
       async function openEpisodeDrawer() {
         if (!state.currentMedia || mediaType(state.currentMedia) !== 'tv') return;
         const pSeq = state.playerSeq;
-        const mediaId = state.currentMedia.id;
+        const mediaId = String(state.currentMedia.id);
         $('epDrawerTitle').textContent = mediaTitle(state.currentMedia);
+        $('epDrawerSeasons').innerHTML = '';
+        $('epDrawerList').innerHTML = '<div class="ep-loading">Loading seasons &amp; episodes...</div>';
         $('epDrawerBackdrop').classList.add('open');
         $('playerHudTop').classList.remove('faded');
         clearTimeout(state.hudFadeTimer);
 
-        if (!state.detailsSeasons.length) {
-          const meta = await fetchMediaDetails(state.currentMedia);
-          if (pSeq !== state.playerSeq || !state.currentMedia || String(state.currentMedia.id) !== String(mediaId)) return;
-          state.detailsSeasons = normalizeSeasonsList(meta);
-        }
+        const seasons = await ensurePlayerSeasonsLoaded(state.currentMedia, pSeq);
+        if (!seasons || pSeq !== state.playerSeq || !state.currentMedia || String(state.currentMedia.id) !== mediaId) return;
         renderDrawerSeason(state.currentSeason);
       }
 
       async function renderDrawerSeason(seasonNum) {
+        if (!state.currentMedia) return;
+        const pSeq = state.playerSeq;
+        const mediaId = String(state.currentMedia.id);
         state.drawerSeason = Number(seasonNum);
         const sWrap = $('epDrawerSeasons');
         sWrap.innerHTML = '';
-        state.detailsSeasons.forEach((s) => {
+        const seasons = state.playerSeasonsForId === mediaId ? state.playerSeasons : [];
+        seasons.forEach((s) => {
           const num = Number(s.season_number);
           const pill = document.createElement('button');
           pill.type = 'button';
@@ -3133,9 +3368,13 @@
         const list = $('epDrawerList');
         list.innerHTML = '<div class="ep-loading">Loading Season ' + seasonNum + '...</div>';
         const eps = await fetchSeasonEpisodes(state.currentMedia.id, seasonNum);
-        if (state.drawerSeason !== Number(seasonNum)) return;
+        if (pSeq !== state.playerSeq || !state.currentMedia || String(state.currentMedia.id) !== mediaId || state.drawerSeason !== Number(seasonNum)) return;
 
         list.innerHTML = '';
+        if (!eps.length) {
+          list.innerHTML = '<div class="ep-loading">No episodes found for Season ' + seasonNum + '.</div>';
+          return;
+        }
         const fallbackImg = imgUrl(state.currentMedia.backdrop_path || state.currentMedia.poster_path, 'w342');
         eps.forEach((ep) => {
           const epNum = Number(ep.episode_number) || 1;
@@ -3167,11 +3406,15 @@
       async function playNextEpisode() {
         if (!state.currentMedia || mediaType(state.currentMedia) !== 'tv') return;
         const pSeq = state.playerSeq;
-        const mediaId = state.currentMedia.id;
-        const eps = await fetchSeasonEpisodes(mediaId, state.currentSeason);
-        if (pSeq !== state.playerSeq || !state.currentMedia || String(state.currentMedia.id) !== String(mediaId)) return;
+        const mediaId = String(state.currentMedia.id);
+        const [seasons, eps] = await Promise.all([
+          ensurePlayerSeasonsLoaded(state.currentMedia, pSeq),
+          fetchSeasonEpisodes(state.currentMedia.id, state.currentSeason)
+        ]);
+        if (pSeq !== state.playerSeq || !state.currentMedia || String(state.currentMedia.id) !== mediaId) return;
 
-        const nextEp = eps.find((x) => Number(x.episode_number) === state.currentEpisode + 1);
+        const sortedEps = (eps || []).slice().sort((a, b) => Number(a.episode_number) - Number(b.episode_number));
+        const nextEp = sortedEps.find((x) => Number(x.episode_number) > state.currentEpisode);
         if (nextEp) {
           state.currentEpisode = Number(nextEp.episode_number);
           state.currentEpTitle = nextEp.name || ('Episode ' + state.currentEpisode);
@@ -3180,23 +3423,28 @@
           showToast('Next: S' + state.currentSeason + ' • E' + state.currentEpisode);
           return;
         }
-        const nextSeason = state.detailsSeasons.find((s) => Number(s.season_number) === state.currentSeason + 1);
+        const sortedSeasons = (seasons || []).slice().sort((a, b) => Number(a.season_number) - Number(b.season_number));
+        const nextSeason = sortedSeasons.find((s) => Number(s.season_number) > state.currentSeason);
         if (nextSeason) {
           const targetSeason = Number(nextSeason.season_number);
-          const nextSeasonEps = await fetchSeasonEpisodes(mediaId, targetSeason);
-          if (pSeq !== state.playerSeq || !state.currentMedia || String(state.currentMedia.id) !== String(mediaId)) return;
+          const nextSeasonEps = await fetchSeasonEpisodes(state.currentMedia.id, targetSeason);
+          if (pSeq !== state.playerSeq || !state.currentMedia || String(state.currentMedia.id) !== mediaId) return;
+          const firstNextEp = (nextSeasonEps && nextSeasonEps.length) ? nextSeasonEps[0] : null;
           state.currentSeason = targetSeason;
-          state.currentEpisode = 1;
-          state.currentEpTitle = (nextSeasonEps[0] && nextSeasonEps[0].name) || 'Episode 1';
+          state.currentEpisode = (firstNextEp && Number(firstNextEp.episode_number)) || 1;
+          state.currentEpTitle = (firstNextEp && firstNextEp.name) || ('Episode ' + state.currentEpisode);
           updatePlayerFrame();
           showPlayerHudTemporarily();
-          showToast('Starting Season ' + state.currentSeason + ' • E1');
-        } else {
+          showToast('Starting Season ' + state.currentSeason + ' • E' + state.currentEpisode);
+        } else if (eps && eps._isFallback) {
           state.currentEpisode += 1;
           state.currentEpTitle = 'Episode ' + state.currentEpisode;
           updatePlayerFrame();
           showPlayerHudTemporarily();
           showToast('Playing S' + state.currentSeason + ' • E' + state.currentEpisode);
+        } else {
+          showPlayerHudTemporarily();
+          showToast('You have reached the latest episode!');
         }
       }
 
@@ -3244,7 +3492,7 @@
         if (!list.length) { wrap.textContent = 'No custom titles added yet.'; return; }
         wrap.innerHTML = list.map((t, idx) =>
           '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">' +
-            '<span><strong>' + escapeHtml(t.title) + '</strong> (' + t.media_type.toUpperCase() + ' • ID ' + t.id + ')</span>' +
+            '<span><strong>' + escapeHtml(mediaTitle(t)) + '</strong> (' + t.media_type.toUpperCase() + ' • ID ' + t.id + ')</span>' +
             '<button class="btn btn-secondary btn-sm" data-del-custom="' + idx + '">Remove</button>' +
           '</div>'
         ).join('');
@@ -3262,6 +3510,9 @@
 
       function exportCleanHtml() {
         const clone = document.documentElement.cloneNode(true);
+        clone.style.overflow = '';
+        const cloneBody = clone.querySelector('body');
+        if (cloneBody) cloneBody.style.overflow = '';
         clone.querySelectorAll('.overlay, .admin-shell, .details-overlay, .player-fullscreen, .ep-drawer-backdrop').forEach((el) => el.classList.remove('open'));
         const sp = clone.querySelector('#metflixSplash');
         if (sp) { sp.classList.remove('fade-out', 'done'); }
@@ -3269,15 +3520,29 @@
         if (ifr) ifr.removeAttribute('src');
         const tifr = clone.querySelector('#trailerIframe');
         if (tifr) tifr.removeAttribute('src');
+        const heroBg = clone.querySelector('#heroBanner');
+        if (heroBg) heroBg.style.backgroundImage = '';
+        const detBg = clone.querySelector('#detailsHero');
+        if (detBg) detBg.style.backgroundImage = '';
+        const srvSel = clone.querySelector('#serverSelect');
+        if (srvSel) { srvSel.innerHTML = ''; srvSel.style.display = ''; }
+        const cfgSrvSel = clone.querySelector('#cfgServer');
+        if (cfgSrvSel) cfgSrvSel.innerHTML = '';
+        const lngSel = clone.querySelector('#langSelect');
+        if (lngSel) lngSel.style.display = '';
         clone.querySelectorAll('input, textarea').forEach((inp) => { inp.value = ''; inp.removeAttribute('value'); inp.textContent = ''; });
-        ['#cwRow', '#wlRow', '#mediaGrid', '#shelfTop10Row', '#shelfNewRow', '#shelfKdramaRow', '#shelfSouthRow', '#shelfHindiSeriesRow', '#episodesList', '#detailsCastRow', '#similarMoviesRow', '#actorCreditsGrid'].forEach((sel) => {
+        ['#cwRow', '#wlRow', '#mediaGrid', '#shelfTop10Row', '#shelfNewRow', '#shelfKdramaRow', '#shelfSouthRow', '#shelfHindiSeriesRow', '#episodesList', '#seasonPills', '#epDrawerSeasons', '#epDrawerList', '#detailsMetaRow', '#detailsGenres', '#heroMeta', '#detailsCastRow', '#similarMoviesRow', '#actorCreditsGrid'].forEach((sel) => {
           const el = clone.querySelector(sel);
           if (el) el.innerHTML = '';
         });
-        ['#cwSection', '#wlSection', '#shelfTop10Sec', '#shelfNewSec', '#shelfKdramaSec', '#shelfSouthSec', '#shelfHindiSeriesSec'].forEach((sel) => {
+        const customListClone = clone.querySelector('#customTitlesList');
+        if (customListClone) customListClone.textContent = 'No custom titles added yet.';
+        ['#cwSection', '#wlSection', '#shelfTop10Sec', '#shelfNewSec', '#shelfKdramaSec', '#shelfSouthSec', '#shelfHindiSeriesSec', '#detailsCastSection', '#detailsMovieExtras'].forEach((sel) => {
           const el = clone.querySelector(sel);
           if (el) el.style.display = 'none';
         });
+        const homeShelvesClone = clone.querySelector('#homeShelves');
+        if (homeShelvesClone) homeShelvesClone.style.display = '';
         const toast = clone.querySelector('#toast');
         if (toast) { toast.className = 'toast'; toast.textContent = ''; }
 
@@ -3287,7 +3552,8 @@
         const sIdx = html.indexOf(startMarker);
         const eIdx = html.indexOf(endMarker);
         if (sIdx !== -1 && eIdx !== -1 && eIdx > sIdx) {
-          const baked = startMarker + '\n      const DEFAULT_CONFIG = ' + JSON.stringify(config, null, 2) + ';\n      ' + endMarker;
+          const safeJson = JSON.stringify(config, null, 2).replace(/<\//g, '<\\/');
+          const baked = startMarker + '\n      const DEFAULT_CONFIG = ' + safeJson + ';\n      ' + endMarker;
           html = html.slice(0, sIdx) + baked + html.slice(eIdx + endMarker.length);
         }
 
@@ -3342,12 +3608,34 @@
         renderHero(state.heroPool[state.heroIdx]);
       };
 
+      function scrollToCatalogSection() {
+        const sec = $('catalogSection');
+        if (!sec) return;
+        const topbarH = document.querySelector('.topbar') ? document.querySelector('.topbar').offsetHeight : 64;
+        const y = Math.max(0, sec.getBoundingClientRect().top + window.scrollY - topbarH - 10);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+
       let searchTimer = null;
       $('searchInput').addEventListener('input', (e) => {
         const val = e.target.value.trim();
         $('searchClearBtn').style.display = val ? 'block' : 'none';
         clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => { state.query = val; fetchCatalog(true); }, 380);
+        searchTimer = setTimeout(() => {
+          state.query = val;
+          fetchCatalog(true);
+        }, 380);
+      });
+      $('searchInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          clearTimeout(searchTimer);
+          const val = $('searchInput').value.trim();
+          state.query = val;
+          fetchCatalog(true);
+          $('searchInput').blur();
+          if (val) scrollToCatalogSection();
+        }
       });
       $('searchClearBtn').onclick = () => {
         $('searchInput').value = '';
@@ -3359,6 +3647,7 @@
       $('loadMoreBtn').onclick = () => fetchCatalog(false);
       window.addEventListener('scroll', () => {
         if (state.loading || state.page > state.totalPages) return;
+        if (document.body.style.overflow === 'hidden') return;
         if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 700) fetchCatalog(false);
       });
 
@@ -3366,6 +3655,8 @@
         SafeStorage.set(HISTORY_KEY, '[]');
         SafeStorage.set(SERIES_PROGRESS_KEY, '{}');
         renderContinueWatching();
+        renderWatchlist();
+        if (state.items && state.items.length) renderGrid(state.items, false);
         showToast('Watch history & series progress cleared');
       };
 
@@ -3431,7 +3722,8 @@
       $('detailsShareBtn').onclick = () => {
         if (!state.detailsMedia) return;
         const shareText = 'Watch "' + mediaTitle(state.detailsMedia) + '" on ' + (config.brandName || 'METFLIX');
-        const shareUrl = location.origin + location.pathname;
+        const deepHash = '#title-' + mediaType(state.detailsMedia) + '-' + state.detailsMedia.id;
+        const shareUrl = (location.origin && location.origin !== 'null' ? (location.origin + location.pathname) : '') + deepHash;
         if (navigator.share) {
           navigator.share({ title: mediaTitle(state.detailsMedia), text: shareText, url: shareUrl }).catch(() => {});
         } else if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3461,14 +3753,16 @@
       $('closePlayerBtn').onclick = () => closePlayer(false);
       $('playerRevealStrip').addEventListener('click', showPlayerHudTemporarily);
       $('playerRevealStrip').addEventListener('touchstart', showPlayerHudTemporarily, { passive: true });
+      $('playerHudTop').addEventListener('touchstart', showPlayerHudTemporarily, { passive: true });
+      $('playerHudTop').addEventListener('focusin', showPlayerHudTemporarily);
       $('engineSelect').onchange = () => {
         state.currentEngine = $('engineSelect').value;
         updatePlayerFrame();
         showPlayerHudTemporarily();
         showToast('Switched to ' + $('engineSelect').options[$('engineSelect').selectedIndex].text);
       };
-      $('serverSelect').onchange = () => { updatePlayerFrame(); showPlayerHudTemporarily(); };
-      $('langSelect').onchange = () => { updatePlayerFrame(); showPlayerHudTemporarily(); };
+      $('serverSelect').onchange = () => { state.userChangedServer = true; updatePlayerFrame(); showPlayerHudTemporarily(); };
+      $('langSelect').onchange = () => { state.userChangedLang = true; updatePlayerFrame(); showPlayerHudTemporarily(); };
       $('playerEpisodesBtn').onclick = openEpisodeDrawer;
       $('playerNextEpBtn').onclick = playNextEpisode;
       $('epDrawerCloseBtn').onclick = () => {
@@ -3490,6 +3784,17 @@
         if ($('detailsOverlay').classList.contains('open') && !location.hash.startsWith('#title-')) {
           closeDetails(true);
         }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if ($('trailerOverlay').classList.contains('open')) { closeTrailerModal(); return; }
+        if ($('actorOverlay').classList.contains('open')) { closeActorModal(); return; }
+        if ($('syncOverlay').classList.contains('open')) { closeSyncModal(); return; }
+        if ($('epDrawerBackdrop').classList.contains('open')) { $('epDrawerBackdrop').classList.remove('open'); showPlayerHudTemporarily(); return; }
+        if ($('playerOverlay').classList.contains('open')) { closePlayer(false); return; }
+        if ($('detailsOverlay').classList.contains('open')) { closeDetails(false); return; }
+        if ($('adminLoginOverlay').classList.contains('open')) { $('adminLoginOverlay').classList.remove('open'); syncScrollLock(); }
       });
 
       // Admin triggers & actions
@@ -3520,16 +3825,28 @@
 
       $('returnToSiteBtn').onclick = closeAdminDashboard;
       $('returnToSiteTopBtn').onclick = closeAdminDashboard;
-      $('adminSignOutBtn').onclick = () => { state.adminAuthed = false; closeAdminDashboard(); showToast('Signed out'); };
+      const doAdminSignOut = () => { state.adminAuthed = false; closeAdminDashboard(); showToast('Signed out'); };
+      $('adminSignOutBtn').onclick = doAdminSignOut;
+      if ($('adminSignOutTopBtn')) $('adminSignOutTopBtn').onclick = doAdminSignOut;
 
       $('saveStreamBtn').onclick = () => {
+        const prevKey = config.tmdbApiKey;
         config.tmdbApiKey = $('cfgTmdbKey').value.trim() || DEFAULT_CONFIG.tmdbApiKey;
         config.embedBase = $('cfgEmbedBase').value.trim() || 'https://nxsha.space';
         config.embedServer = $('cfgServer').value;
         config.defaultLang = $('cfgLang').value;
+        state.currentServer = config.embedServer || NXSHA_SERVERS[0];
+        state.userChangedServer = false;
+        state.userChangedLang = false;
         SafeStorage.set(STORAGE_KEY, JSON.stringify(config));
         populateServerSelects();
         syncAdminFields();
+        if (config.tmdbApiKey !== prevKey) {
+          state.tvMetaCache = {};
+          state.seasonCache = {};
+          fetchHomeShelves();
+          fetchCatalog(true);
+        }
         showToast('Stream configuration saved');
       };
 
@@ -3537,17 +3854,22 @@
         const title = $('customTitle').value.trim();
         const id = Number($('customTmdbId').value.trim());
         const type = $('customType').value;
-        const year = $('customYear').value.trim() || '2025';
+        const rawYear = $('customYear').value.trim();
+        const year = /^\d{4}$/.test(rawYear) ? rawYear : '2025';
         const poster = $('customPoster').value.trim();
-        if (!title || !id) { showToast('Enter both Title and TMDB ID'); return; }
+        if (!title || !Number.isInteger(id) || id <= 0) { showToast('Enter a valid Title and numeric TMDB ID'); return; }
         config.customTitles = config.customTitles || [];
         config.customTitles.unshift({
-          id, media_type: type, title, release_date: year + '-01-01',
+          id, media_type: type,
+          title: type === 'movie' ? title : undefined,
+          name: type === 'tv' ? title : undefined,
+          release_date: type === 'movie' ? (year + '-01-01') : undefined,
+          first_air_date: type === 'tv' ? (year + '-01-01') : undefined,
           vote_average: 8.5, poster_path: poster, backdrop_path: poster,
           overview: 'Added via METFLIX Admin Panel.'
         });
         SafeStorage.set(STORAGE_KEY, JSON.stringify(config));
-        $('customTitle').value = ''; $('customTmdbId').value = ''; $('customPoster').value = '';
+        $('customTitle').value = ''; $('customTmdbId').value = ''; $('customYear').value = ''; $('customPoster').value = '';
         syncAdminFields();
         fetchCatalog(true);
         showToast('Added "' + title + '" to catalog');
@@ -3569,7 +3891,10 @@
       $('exportCleanBtn').onclick = exportCleanHtml;
       $('exportCleanTopBtn').onclick = exportCleanHtml;
       $('resetDefaultsBtn').onclick = () => {
-        config = Object.assign({}, DEFAULT_CONFIG);
+        config = cloneDefaultConfig();
+        state.currentServer = config.embedServer || NXSHA_SERVERS[0];
+        state.userChangedServer = false;
+        state.userChangedLang = false;
         SafeStorage.set(STORAGE_KEY, JSON.stringify(config));
         applyBranding();
         populateServerSelects();
@@ -3793,9 +4118,31 @@
       fetchHomeShelves();
       fetchCatalog(true);
 
-      if (location.hash === '#admin') openAdminGate();
+      async function handleDeepLinkHash() {
+        const h = location.hash || '';
+        if (h === '#admin') { openAdminGate(); return; }
+        if (h === '#play' && !state.currentMedia) {
+          try { history.replaceState(null, '', location.pathname); } catch (e) {}
+          return;
+        }
+        const m = h.match(/^#title-(movie|tv)-(\d+)$/);
+        if (m) {
+          if ($('detailsOverlay').classList.contains('open') && state.detailsMedia && String(state.detailsMedia.id) === m[2] && mediaType(state.detailsMedia) === m[1]) {
+            return;
+          }
+          const stub = { id: Number(m[2]), media_type: m[1] };
+          const meta = await fetchMediaDetails(stub);
+          if (location.hash !== h) return;
+          if (meta && meta.id) {
+            openDetails(Object.assign({ media_type: m[1] }, meta), true);
+          }
+        }
+      }
+
+      handleDeepLinkHash();
       window.addEventListener('hashchange', () => {
-        if (location.hash === '#admin') openAdminGate();
+        if (location.hash === '#admin') { openAdminGate(); return; }
+        if (location.hash.startsWith('#title-')) handleDeepLinkHash();
       });
     })();
   </script>
