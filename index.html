@@ -1284,7 +1284,6 @@
           <option value="videm">Videm</option>
           <option value="vidsrc_mov">VidSrc Mov</option>
           <option value="vidsrc_me">VidSrc Me</option>
-          <option value="twoembed">2Embed</option>
         </select>
         <select class="hud-select" id="serverSelect" aria-label="Select Server"></select>
         <select class="hud-select" id="langSelect" aria-label="Default Audio" style="max-width:96px;">
@@ -1294,6 +1293,7 @@
           <option value="fr">French</option>
           <option value="">Auto</option>
         </select>
+        <button type="button" class="hud-pill" id="playerChromeBtn" style="display:none;" title="Open in Chrome Player">Chrome &#8599;</button>
         <a class="hud-pill" id="downloadStreamBtn" href="#" target="_blank" rel="noopener">&#11015;</a>
       </div>
     </div>
@@ -1420,7 +1420,7 @@
       <div class="admin-panel active" id="tabOverview">
         <div class="stat-grid">
           <div class="stat-box"><span>Storage Version</span><strong>v9</strong></div>
-          <div class="stat-box"><span>Streaming Engines</span><strong>8</strong></div>
+          <div class="stat-box"><span>Streaming Engines</span><strong>7</strong></div>
           <div class="stat-box"><span>Custom Titles</span><strong id="statCustomCount">0</strong></div>
           <div class="stat-box"><span>Watch History</span><strong id="statHistoryCount">0</strong></div>
         </div>
@@ -3071,8 +3071,7 @@
         vidcore: 'VidCore',
         videm: 'Videm',
         vidsrc_mov: 'VidSrc Mov',
-        vidsrc_me: 'VidSrc Me',
-        twoembed: '2Embed'
+        vidsrc_me: 'VidSrc Me'
       };
 
       function getActiveSourceLabel(eng, srv) {
@@ -3113,11 +3112,6 @@
           return type === 'tv'
             ? ('https://vidsrc.me/embed/tv?tmdb=' + item.id + '&season=' + s + '&episode=' + e)
             : ('https://vidsrc.me/embed/movie?tmdb=' + item.id);
-        }
-        if (eng === 'twoembed') {
-          return type === 'tv'
-            ? ('https://www.2embed.skin/embedtv/' + item.id + '&s=' + s + '&e=' + e)
-            : ('https://www.2embed.skin/embed/' + item.id);
         }
         const base = (config.embedBase || 'https://nxsha.space').replace(/\/+$/, '');
         const path = type === 'tv'
@@ -3282,6 +3276,8 @@
         }
         $('playerEpisodesBtn').style.display = isTv ? 'inline-flex' : 'none';
         $('playerNextEpBtn').style.display = isTv ? 'inline-flex' : 'none';
+        const hasChromeBridge = !!(window.MetflixNative && typeof window.MetflixNative.openInChrome === 'function');
+        $('playerChromeBtn').style.display = hasChromeBridge ? 'inline-flex' : 'none';
 
         $('epDrawerBackdrop').classList.remove('open');
         $('playerOverlay').classList.add('open');
@@ -3764,6 +3760,24 @@
       $('langSelect').onchange = () => { state.userChangedLang = true; updatePlayerFrame(); showPlayerHudTemporarily(); };
       $('playerEpisodesBtn').onclick = openEpisodeDrawer;
       $('playerNextEpBtn').onclick = playNextEpisode;
+      $('playerChromeBtn').onclick = () => {
+        if (!state.currentMedia) return;
+        const type = mediaType(state.currentMedia);
+        const eng = $('engineSelect').value || state.currentEngine || 'nxsha';
+        const baseUrl = (location.origin && location.origin !== 'null')
+          ? (location.origin + location.pathname)
+          : 'https://metflix-hub.github.io/metflix-web/';
+        const deepHash = type === 'tv'
+          ? ('#play-tv-' + state.currentMedia.id + '-' + state.currentSeason + '-' + state.currentEpisode + '-' + encodeURIComponent(eng))
+          : ('#play-movie-' + state.currentMedia.id + '-' + encodeURIComponent(eng));
+        const targetUrl = baseUrl + deepHash;
+        loadPlayerIframeUrl('about:blank');
+        if (window.MetflixNative && typeof window.MetflixNative.openInChrome === 'function') {
+          window.MetflixNative.openInChrome(targetUrl);
+        } else {
+          window.open(targetUrl, '_blank', 'noopener');
+        }
+      };
       $('epDrawerCloseBtn').onclick = () => {
         $('epDrawerBackdrop').classList.remove('open');
         showPlayerHudTemporarily();
@@ -4083,7 +4097,7 @@
       function runOpeningSplash() {
         const splash = $('metflixSplash');
         if (!splash) return;
-        if (location.hash === '#admin') {
+        if (location.hash === '#admin' || location.hash.startsWith('#play-')) {
           splash.classList.add('done');
           return;
         }
@@ -4124,6 +4138,27 @@
           try { history.replaceState(null, '', location.pathname); } catch (e) {}
           return;
         }
+        const pm = h.match(/^#play-movie-(\d+)(?:-([a-z0-9_]+))?$/i);
+        const pt = h.match(/^#play-tv-(\d+)-(\d+)-(\d+)(?:-([a-z0-9_]+))?$/i);
+        if (pm || pt) {
+          const isTv = !!pt;
+          const id = Number(isTv ? pt[1] : pm[1]);
+          const s = isTv ? Number(pt[2]) : 1;
+          const e = isTv ? Number(pt[3]) : 1;
+          const eng = decodeURIComponent((isTv ? pt[4] : pm[2]) || 'nxsha');
+          state.currentEngine = ENGINE_LABELS[eng] ? eng : 'nxsha';
+          const stub = { id, media_type: isTv ? 'tv' : 'movie', title: isTv ? undefined : 'Loading...', name: isTv ? 'Loading...' : undefined };
+          try { history.replaceState({ view: 'player' }, '', '#play'); } catch (err) {}
+          openPlayer(stub, s, e, '');
+          const meta = await fetchMediaDetails(stub);
+          if (meta && meta.id && state.currentMedia && String(state.currentMedia.id) === String(id)) {
+            const fullItem = Object.assign({ media_type: isTv ? 'tv' : 'movie' }, meta);
+            state.currentMedia = fullItem;
+            $('playerTitle').textContent = mediaTitle(fullItem);
+            saveHistory(fullItem, state.currentSeason, state.currentEpisode, state.currentEpTitle);
+          }
+          return;
+        }
         const m = h.match(/^#title-(movie|tv)-(\d+)$/);
         if (m) {
           if ($('detailsOverlay').classList.contains('open') && state.detailsMedia && String(state.detailsMedia.id) === m[2] && mediaType(state.detailsMedia) === m[1]) {
@@ -4141,7 +4176,7 @@
       handleDeepLinkHash();
       window.addEventListener('hashchange', () => {
         if (location.hash === '#admin') { openAdminGate(); return; }
-        if (location.hash.startsWith('#title-')) handleDeepLinkHash();
+        if (location.hash.startsWith('#title-') || location.hash.startsWith('#play-')) handleDeepLinkHash();
       });
     })();
   </script>
