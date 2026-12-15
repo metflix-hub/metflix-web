@@ -583,7 +583,7 @@
     .drawer-ep-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
     .drawer-ep-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
-    /* Modal / Admin Overlays */
+    /* Modal Overlays & Live Notice Banner */
     .overlay {
       position: fixed; inset: 0; background: rgba(5,5,10,0.92);
       backdrop-filter: blur(10px); z-index: 1200;
@@ -592,68 +592,26 @@
     }
     .overlay.open { display: flex; }
 
-    .auth-card {
-      width: 100%; max-width: 400px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 16px; padding: 26px;
-    }
-    .auth-card h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-    .auth-card p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
-    .input-wrap { position: relative; }
     .field input, .field select, .field textarea {
       width: 100%; background: var(--card); border: 1px solid var(--border);
       border-radius: 9px; padding: 10px 12px; font-size: 13.5px; color: var(--text); outline: none;
     }
     .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--crimson); }
-    .eye-btn {
-      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: var(--muted); cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; padding: 4px;
-    }
-    .eye-btn:hover { color: #fff; }
 
-    .admin-shell {
-      position: fixed; inset: 0; background: var(--bg); z-index: 1300;
-      padding-top: env(safe-area-inset-top);
-      display: none; grid-template-columns: 240px 1fr; overflow: hidden;
+    .notice-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(229,9,20,0.14); border: 1px solid rgba(229,9,20,0.45);
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 20px;
+      font-size: 13px; line-height: 1.45; color: #F8F9FC;
     }
-    .admin-shell.open { display: grid; }
-    .admin-side {
-      background: var(--surface); border-right: 1px solid var(--border);
-      padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
+    .notice-bar.show { display: flex; }
+    .notice-close {
+      background: none; border: none; color: var(--muted); font-size: 18px;
+      line-height: 1; cursor: pointer; padding: 2px 6px; flex-shrink: 0;
     }
-    .admin-brand {
-      display: flex; align-items: center; gap: 8px; padding: 4px 10px 16px;
-      border-bottom: 1px solid var(--border); margin-bottom: 10px;
-    }
-    .admin-tag {
-      background: rgba(229,9,20,0.18); color: #FF4D57; border: 1px solid rgba(229,9,20,0.45);
-      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
-    }
-    .admin-nav-btn {
-      width: 100%; text-align: left; background: transparent; border: none;
-      color: var(--muted); padding: 10px 12px; border-radius: 9px;
-      font-size: 13.5px; font-weight: 600; cursor: pointer; transition: 0.2s;
-    }
-    .admin-nav-btn:hover, .admin-nav-btn.active { background: rgba(229,9,20,0.14); color: #fff; }
-    .admin-nav-btn.active { border-left: 3px solid var(--crimson); }
-    .admin-side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }
-
-    .admin-main { padding: 26px; overflow-y: auto; }
-    .admin-panel { display: none; max-width: 880px; }
-    .admin-panel.active { display: block; }
-    .admin-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; margin-bottom: 18px;
-    }
-    .admin-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
-    .admin-card .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .stat-box span { font-size: 12px; color: var(--muted); }
-    .stat-box strong { display: block; font-size: 24px; font-weight: 900; margin-top: 4px; color: #fff; }
+    .notice-close:hover { color: #fff; }
 
     .toast {
       position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -680,90 +638,8 @@
       .player-hud-right::-webkit-scrollbar { display: none; }
       .hud-pill { height: 31px; padding: 0 9px; font-size: 11px; flex-shrink: 0; }
       .hud-select { height: 31px; max-width: 112px; font-size: 11px; flex-shrink: 0; }
-      .admin-shell.open { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-      .admin-side { flex-direction: row; align-items: center; overflow-x: auto; padding: 10px; border-right: none; border-bottom: 1px solid var(--border); }
-      .admin-brand, .admin-side-foot { display: none; }
-      .admin-nav-btn { width: auto; white-space: nowrap; }
-      .admin-main { padding: 16px; }
     }
   
-    /* ================================================================
-       NETFLIX-STYLE METFLIX OPENING SPLASH ANIMATION
-       ================================================================ */
-    #metflixSplash {
-      position: fixed; inset: 0; z-index: 2147483647;
-      background: #000000;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-      opacity: 1;
-      transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.42s ease;
-    }
-    #metflixSplash.fade-out {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    #metflixSplash.done {
-      display: none !important;
-    }
-    .mf-splash-stage {
-      position: relative;
-      width: min(86vw, 560px);
-      display: flex; align-items: center; justify-content: center;
-      animation: mfSplashGlide 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      will-change: transform, filter;
-    }
-    #metflixSplash.fade-out .mf-splash-stage {
-      transform: scale(1.12);
-      transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .mf-splash-svg {
-      width: 100%; height: auto; display: block; overflow: visible;
-    }
-    .mf-letter {
-      fill: #E50914;
-      opacity: 0;
-      will-change: clip-path, opacity, transform;
-      animation-name: mfLetterWipe;
-      animation-timing-function: cubic-bezier(0.2, 0.88, 0.32, 1);
-      animation-fill-mode: forwards;
-    }
-    .mf-letter-m {
-      fill: #E50914;
-      opacity: 1;
-      will-change: clip-path, transform;
-      animation: mfLetterMReveal 0.34s cubic-bezier(0.2, 0.88, 0.32, 1) 0.00s forwards;
-    }
-    .mf-custom-brand-splash {
-      display: none;
-      font-size: clamp(44px, 12vw, 84px);
-      font-weight: 900;
-      letter-spacing: 5px;
-      color: #E50914;
-      text-transform: uppercase;
-      text-shadow: 0 0 26px rgba(229, 9, 20, 0.42);
-      clip-path: inset(0 100% 0 0);
-      animation: mfCustomReveal 1.2s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
-    }
-    @keyframes mfLetterMReveal {
-      0%   { clip-path: inset(100% 0 0 0); opacity: 0.2; }
-      100% { clip-path: inset(0 0 0 0);    opacity: 1; }
-    }
-    @keyframes mfLetterWipe {
-      0%   { clip-path: inset(0 100% 0 0); opacity: 0; }
-      8%   { opacity: 1; }
-      100% { clip-path: inset(0 0 0 0);    opacity: 1; }
-    }
-    @keyframes mfSplashGlide {
-      0%   { transform: translateX(18%) scale(0.92); filter: drop-shadow(0 0 10px rgba(229, 9, 20, 0.14)); }
-      58%  { transform: translateX(0%)  scale(1.00); filter: drop-shadow(0 0 24px rgba(229, 9, 20, 0.34)); }
-      100% { transform: translateX(0%)  scale(1.04); filter: drop-shadow(0 0 34px rgba(229, 9, 20, 0.46)); }
-    }
-    @keyframes mfCustomReveal {
-      0%   { clip-path: inset(0 100% 0 0); opacity: 0.4; }
-      100% { clip-path: inset(0 0 0 0);    opacity: 1; }
-    }
-
     /* ================================================================
        V10 UPGRADES: SHELVES, FILTERS, TRAILERS, CAST, WATCHED & SYNC
        ================================================================ */
@@ -1008,30 +884,6 @@
   </style>
 </head>
 <body>
-  <!-- Netflix-Style METFLIX Opening Splash Screen -->
-  <div id="metflixSplash" aria-hidden="true">
-    <div class="mf-splash-stage">
-      <svg class="mf-splash-svg" id="mfSplashSvg" viewBox="0 0 620 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="METFLIX">
-        <defs>
-          <clipPath id="mfArcClip">
-            <path d="M 0 24 H 620 V 158 Q 310 110 0 158 Z" />
-          </clipPath>
-        </defs>
-        <g clip-path="url(#mfArcClip)">
-          <path class="mf-letter-m" d="M 40.5 162 L 40.5 24 L 61 24 L 86.5 96 L 112 24 L 132.5 24 L 132.5 162 L 113.5 162 L 113.5 74 L 94 131 L 79 131 L 59.5 74 L 59.5 162 Z" />
-          <path class="mf-letter" d="M 150.5 24 H 212.5 V 42.5 H 169.5 V 74 H 204.5 V 91.5 H 169.5 V 121.4 Q 181.5 118.9 212.5 117.4 V 162 H 150.5 Z" style="animation-delay:0.20s;animation-duration:0.26s" />
-          <path class="mf-letter" d="M 228.5 24 H 296.5 V 42.5 H 272 V 162 H 253 V 42.5 H 228.5 Z" style="animation-delay:0.36s;animation-duration:0.24s" />
-          <path class="mf-letter" d="M 312.5 24 H 372.5 V 42.5 H 331.5 V 74 H 364.5 V 91.5 H 331.5 V 162 H 312.5 Z" style="animation-delay:0.50s;animation-duration:0.24s" />
-          <path class="mf-letter" d="M 388.5 24 H 407.5 V 116.5 Q 417.5 117.7 446.5 119.7 V 162 H 388.5 Z" style="animation-delay:0.64s;animation-duration:0.24s" />
-          <path class="mf-letter" d="M 464.5 24 H 484.5 V 162 H 464.5 Z" style="animation-delay:0.78s;animation-duration:0.20s" />
-          <path class="mf-letter" d="M 502.5 24 L 524 24 L 579.5 158 L 558 158 Z" style="animation-delay:0.88s;animation-duration:0.24s" />
-          <path class="mf-letter" d="M 502.5 158 L 524 158 L 579.5 24 L 558 24 Z" style="animation-delay:0.96s;animation-duration:0.24s" />
-        </g>
-      </svg>
-      <div class="mf-custom-brand-splash" id="mfCustomBrandSplash">METFLIX</div>
-    </div>
-  </div>
-
   <!-- Fixed Top Header -->
   <header class="topbar">
     <div class="brand" id="brandHomeBtn">
@@ -1057,12 +909,6 @@
           <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
         </svg>
       </button>
-      <button class="icon-btn" id="openAdminHeaderBtn" title="Admin Panel" aria-label="Open Admin Panel">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-      </button>
     </div>
   </header>
 
@@ -1082,6 +928,11 @@
 
   <!-- Main Catalog -->
   <main>
+    <!-- Optional Live Announcement Banner (Controlled via config.json) -->
+    <div class="notice-bar" id="noticeBar" role="status">
+      <span id="noticeText"></span>
+      <button type="button" class="notice-close" id="noticeCloseBtn" aria-label="Dismiss announcement">&times;</button>
+    </div>
     <!-- Continue Watching -->
     <section class="section" id="cwSection" style="display:none;">
       <div class="section-head">
@@ -1190,7 +1041,7 @@
     <button class="bnav-item" data-cat="movie"><span>&#127916;</span>Movies</button>
     <button class="bnav-item" data-cat="tv"><span>&#128250;</span>Series</button>
     <button class="bnav-item" data-cat="hindi"><span>&#127470;&#127475;</span>Hindi</button>
-    <button class="bnav-item" id="mobileAdminBtn"><span>&#128274;</span>Admin</button>
+    <button class="bnav-item" data-cat="anime"><span>&#127800;</span>Anime</button>
   </nav>
 
   <!-- Netflix-Style Full-Screen Title & Episode Details Menu -->
@@ -1363,162 +1214,6 @@
     </div>
   </div>
 
-  <!-- Admin Login Modal -->
-  <div class="overlay" id="adminLoginOverlay">
-    <div class="auth-card">
-      <h2>METFLIX Admin</h2>
-      <p>Sign in to manage servers, catalog, branding, and permanent exports.</p>
-      <form id="adminLoginForm">
-        <div class="field">
-          <label for="loginUser">Admin Username</label>
-          <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username" required />
-        </div>
-        <div class="field">
-          <label for="loginPass">Admin Password</label>
-          <div class="input-wrap">
-            <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" required style="padding-right:40px;" />
-            <button type="button" class="eye-btn" data-toggle-pass="loginPass" aria-label="Toggle password visibility"></button>
-          </div>
-        </div>
-        <div style="display:flex; gap:10px; margin-top:18px;">
-          <button type="submit" class="btn btn-primary" style="flex:1;">Sign In</button>
-          <button type="button" class="btn btn-secondary" id="cancelLoginBtn">Cancel</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Full Admin Dashboard -->
-  <div class="admin-shell" id="adminDashboard">
-    <aside class="admin-side">
-      <div class="admin-brand">
-        <span class="brand-logo" style="font-size:20px;">METFLIX</span>
-        <span class="admin-tag">ADMIN v9</span>
-      </div>
-      <button class="admin-nav-btn active" data-tab="tabOverview">Overview</button>
-      <button class="admin-nav-btn" data-tab="tabStream">API &amp; 17-Server Config</button>
-      <button class="admin-nav-btn" data-tab="tabCatalog">Custom Catalog</button>
-      <button class="admin-nav-btn" data-tab="tabSecurity">Branding &amp; Security</button>
-      <div class="admin-side-foot">
-        <button class="btn btn-secondary btn-sm" id="returnToSiteBtn">&larr; Return to Site</button>
-        <button class="btn btn-primary btn-sm" id="adminSignOutBtn">Sign Out</button>
-      </div>
-    </aside>
-
-    <div class="admin-main">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
-        <h2 style="font-size:20px; font-weight:900;">Admin Control Center</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-secondary btn-sm" id="returnToSiteTopBtn">Back to App</button>
-          <button class="btn btn-primary btn-sm" id="exportCleanTopBtn">Export Clean index.html</button>
-          <button class="btn btn-secondary btn-sm" id="adminSignOutTopBtn">Sign Out</button>
-        </div>
-      </div>
-
-      <!-- Tab 1: Overview -->
-      <div class="admin-panel active" id="tabOverview">
-        <div class="stat-grid">
-          <div class="stat-box"><span>Storage Version</span><strong>v9</strong></div>
-          <div class="stat-box"><span>Streaming Engines</span><strong>7</strong></div>
-          <div class="stat-box"><span>Custom Titles</span><strong id="statCustomCount">0</strong></div>
-          <div class="stat-box"><span>Watch History</span><strong id="statHistoryCount">0</strong></div>
-        </div>
-        <div class="admin-card">
-          <h3>Live App Status</h3>
-          <p class="sub">Your Android APK automatically syncs its native App &amp; Player Settings directly into <code>metflix_admin_config_v9</code>.</p>
-          <p style="font-size:13.5px; color:#D4D7E5; line-height:1.6;">
-            Primary Embed Engine: <strong id="ovEngine">https://nxsha.space</strong><br/>
-            Default Server: <strong id="ovServer">Nitro - [Multi-Lang]</strong><br/>
-            Default Audio: <strong id="ovLang">hi</strong>
-          </p>
-        </div>
-      </div>
-
-      <!-- Tab 2: API & Stream -->
-      <div class="admin-panel" id="tabStream">
-        <div class="admin-card">
-          <h3>TMDB &amp; Nxsha 17-Server Stream Settings</h3>
-          <p class="sub">Configure metadata fetching, default server priority, and default playback language.</p>
-          <div class="grid-2">
-            <div class="field">
-              <label for="cfgTmdbKey">TMDB v3 API Key</label>
-              <div class="input-wrap">
-                <input type="password" id="cfgTmdbKey" style="padding-right:40px;" />
-                <button type="button" class="eye-btn" data-toggle-pass="cfgTmdbKey" aria-label="Toggle API Key"></button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="cfgEmbedBase">Primary Embed Base URL</label>
-              <input type="text" id="cfgEmbedBase" placeholder="https://nxsha.space" />
-            </div>
-            <div class="field">
-              <label for="cfgServer">Default Priority Server</label>
-              <select id="cfgServer"></select>
-            </div>
-            <div class="field">
-              <label for="cfgLang">Default Audio Language</label>
-              <select id="cfgLang">
-                <option value="hi">Hindi (hi)</option>
-                <option value="en">English (en)</option>
-                <option value="es">Spanish (es)</option>
-                <option value="fr">French (fr)</option>
-                <option value="">Auto</option>
-              </select>
-            </div>
-          </div>
-          <button class="btn btn-primary" id="saveStreamBtn">Save Stream Config</button>
-        </div>
-      </div>
-
-      <!-- Tab 3: Custom Catalog -->
-      <div class="admin-panel" id="tabCatalog">
-        <div class="admin-card">
-          <h3>Add Custom Movie / Series</h3>
-          <p class="sub">Pinned titles appear at the top of your Trending catalog and export permanently inside <code>index.html</code>.</p>
-          <div class="grid-2">
-            <div class="field"><label for="customTitle">Title</label><input type="text" id="customTitle" placeholder="e.g. Pushpa 2" /></div>
-            <div class="field"><label for="customTmdbId">TMDB ID</label><input type="number" id="customTmdbId" placeholder="e.g. 857598" /></div>
-            <div class="field">
-              <label for="customType">Media Type</label>
-              <select id="customType"><option value="movie">Movie</option><option value="tv">TV Series</option></select>
-            </div>
-            <div class="field"><label for="customYear">Release Year</label><input type="text" id="customYear" placeholder="2025" /></div>
-          </div>
-          <div class="field"><label for="customPoster">Poster Image URL</label><input type="text" id="customPoster" placeholder="https://image.tmdb.org/t/p/w500/..." /></div>
-          <button class="btn btn-primary" id="addCustomTitleBtn">Add to Catalog</button>
-        </div>
-        <div class="admin-card">
-          <h3>Saved Custom Titles</h3>
-          <div id="customTitlesList" style="font-size:13px; color:var(--muted);">No custom titles added yet.</div>
-        </div>
-      </div>
-
-      <!-- Tab 4: Branding & Security -->
-      <div class="admin-panel" id="tabSecurity">
-        <div class="admin-card">
-          <h3>Branding &amp; Permanent Admin Credentials</h3>
-          <p class="sub">Changes save locally immediately. Tap <strong>Export Clean index.html</strong> to bake all settings permanently into a fresh file.</p>
-          <div class="grid-2">
-            <div class="field"><label for="cfgBrand">App Brand Name</label><input type="text" id="cfgBrand" /></div>
-            <div class="field"><label for="cfgAdminUser">Admin Username</label><input type="text" id="cfgAdminUser" /></div>
-            <div class="field">
-              <label for="cfgAdminPass">Admin Password</label>
-              <div class="input-wrap">
-                <input type="password" id="cfgAdminPass" style="padding-right:40px;" />
-                <button type="button" class="eye-btn" data-toggle-pass="cfgAdminPass" aria-label="Toggle Admin Password"></button>
-              </div>
-            </div>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
-            <button class="btn btn-primary" id="saveSecurityBtn">Save Credentials &amp; Branding</button>
-            <button class="btn btn-secondary" id="exportCleanBtn">Export Clean index.html</button>
-            <button class="btn btn-secondary" id="resetDefaultsBtn">Reset to v9 Defaults</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1528,7 +1223,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'metflix_admin_config_v9';
+      const NATIVE_PREFS_KEY = 'metflix_admin_config_v9';
       const HISTORY_KEY = 'metflix_watch_history_v9';
       const SERIES_PROGRESS_KEY = 'metflix_series_progress_v9';
       const WATCHLIST_KEY = 'metflix_watchlist_v9';
@@ -1554,22 +1249,20 @@
         'Ophn'
       ];
 
-      /*__DEFAULT_CONFIG_START__*/
-      const DEFAULT_CONFIG = {
+      const FALLBACK_CONFIG = {
         brandName: 'METFLIX',
-        adminUser: 'mrxmetflix345',
-        adminPass: '543xilftemxrM2005',
         tmdbApiKey: 'e998728d1d80f25460911a3c500cf3b9',
         embedBase: 'https://nxsha.space',
+        defaultEngine: 'nxsha',
         embedServer: 'Nitro - [Multi-Lang]',
         defaultLang: 'hi',
         defaultSub: '',
         defaultQuality: 'Auto',
         oneServer: false,
         keepServerOnError: false,
+        announcement: '',
         customTitles: []
       };
-      /*__DEFAULT_CONFIG_END__*/
 
       const FALLBACK_CATALOG = [
         { id: 157336, media_type: 'movie', tags: ['scifi'], title: 'Interstellar', release_date: '2014-11-05', vote_average: 8.4, poster_path: '/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg', backdrop_path: '/xJHokMbljvjADYdit5fK5VQsXEG.jpg', overview: 'A team of explorers travel through a wormhole in space in an attempt to ensure humanity\'s survival.' },
@@ -1605,24 +1298,35 @@
         set(k, v) { try { localStorage.setItem(k, v); } catch (e) { _memStore[k] = v; } }
       };
 
-      function cloneDefaultConfig() {
-        const copy = Object.assign({}, DEFAULT_CONFIG);
-        copy.customTitles = Array.isArray(DEFAULT_CONFIG.customTitles)
-          ? DEFAULT_CONFIG.customTitles.map((x) => Object.assign({}, x))
+      function cloneConfigObj(src) {
+        const copy = Object.assign({}, FALLBACK_CONFIG, src || {});
+        copy.customTitles = Array.isArray(copy.customTitles)
+          ? copy.customTitles.map((x) => Object.assign({}, x))
           : [];
         return copy;
       }
 
+      let remoteConfig = cloneConfigObj(FALLBACK_CONFIG);
+
       function loadConfig() {
-        try {
-          const raw = SafeStorage.get(STORAGE_KEY);
-          if (!raw) return cloneDefaultConfig();
-          const merged = Object.assign(cloneDefaultConfig(), JSON.parse(raw));
-          if (!Array.isArray(merged.customTitles)) merged.customTitles = [];
-          return merged;
-        } catch (e) {
-          return cloneDefaultConfig();
+        const merged = cloneConfigObj(remoteConfig);
+        // Inside the METFLIX Android APK, apply user's native App & Player Settings overrides
+        if (window.MetflixNative) {
+          try {
+            const raw = SafeStorage.get(NATIVE_PREFS_KEY);
+            if (raw) {
+              const nativeObj = JSON.parse(raw);
+              if (nativeObj && typeof nativeObj === 'object') {
+                ['embedServer', 'defaultLang', 'defaultSub', 'defaultQuality', 'oneServer', 'keepServerOnError'].forEach((k) => {
+                  if (nativeObj[k] !== undefined && nativeObj[k] !== null) {
+                    merged[k] = nativeObj[k];
+                  }
+                });
+              }
+            }
+          } catch (e) {}
         }
+        return merged;
       }
 
       let config = loadConfig();
@@ -1665,10 +1369,10 @@
         actorSeq: 0,
         drawerSeason: 1,
         playerSeq: 0,
+        userChangedEngine: false,
         userChangedServer: false,
         userChangedLang: false,
-        hudFadeTimer: null,
-        adminAuthed: false
+        hudFadeTimer: null
       };
 
       const $ = (id) => document.getElementById(id);
@@ -1955,32 +1659,26 @@
         });
       }
 
-      // Eye SVG icons
-      const EYE_OPEN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-      const EYE_OFF = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
-
-      function initEyeToggles() {
-        document.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
-          btn.innerHTML = EYE_OPEN;
-          btn.onclick = () => {
-            const input = $(btn.getAttribute('data-toggle-pass'));
-            if (!input) return;
-            const isPass = input.type === 'password';
-            input.type = isPass ? 'text' : 'password';
-            btn.innerHTML = isPass ? EYE_OFF : EYE_OPEN;
-          };
-        });
-      }
-
       function populateServerSelects() {
         const html = NXSHA_SERVERS.map((s) => '<option value="' + s + '">' + s + '</option>').join('');
         $('serverSelect').innerHTML = html;
-        $('cfgServer').innerHTML = html;
         const srv = NXSHA_SERVERS.includes(state.currentServer) ? state.currentServer : NXSHA_SERVERS[0];
         $('serverSelect').value = srv;
-        $('cfgServer').value = NXSHA_SERVERS.includes(config.embedServer) ? config.embedServer : NXSHA_SERVERS[0];
         const lang = config.defaultLang !== undefined ? config.defaultLang : 'hi';
         $('langSelect').value = lang;
+      }
+
+      function applyAnnouncement() {
+        const bar = $('noticeBar');
+        const txt = $('noticeText');
+        if (!bar || !txt) return;
+        const msg = (config.announcement || '').trim();
+        if (msg) {
+          txt.textContent = msg;
+          bar.classList.add('show');
+        } else {
+          bar.classList.remove('show');
+        }
       }
 
       function applyBranding() {
@@ -2047,7 +1745,7 @@
       }
 
       function tmdbApiKey() {
-        return encodeURIComponent(config.tmdbApiKey || DEFAULT_CONFIG.tmdbApiKey);
+        return encodeURIComponent(config.tmdbApiKey || FALLBACK_CONFIG.tmdbApiKey);
       }
 
       function appendDiscoverFilters(url, isTv) {
@@ -3031,9 +2729,7 @@
           $('detailsOverlay').classList.contains('open') ||
           $('trailerOverlay').classList.contains('open') ||
           $('actorOverlay').classList.contains('open') ||
-          $('syncOverlay').classList.contains('open') ||
-          $('adminDashboard').classList.contains('open') ||
-          $('adminLoginOverlay').classList.contains('open');
+          $('syncOverlay').classList.contains('open');
         document.documentElement.style.overflow = anyOpen ? 'hidden' : '';
         document.body.style.overflow = anyOpen ? 'hidden' : '';
       }
@@ -3234,15 +2930,12 @@
         const isTv = mediaType(item) === 'tv';
         const saved = isTv ? getSeriesProgress(item.id) : null;
         state.currentMedia = item;
-        // Sync latest native APK / Admin storage settings before building stream URL
+        // Sync latest config.json + native Android APK player settings before building stream URL
         const latestCfg = loadConfig();
-        config.embedBase = latestCfg.embedBase;
-        config.embedServer = latestCfg.embedServer;
-        config.defaultLang = latestCfg.defaultLang;
-        config.defaultSub = latestCfg.defaultSub;
-        config.defaultQuality = latestCfg.defaultQuality;
-        config.oneServer = latestCfg.oneServer;
-        config.keepServerOnError = latestCfg.keepServerOnError;
+        config = latestCfg;
+        if (!state.userChangedEngine && ENGINE_LABELS[config.defaultEngine]) {
+          state.currentEngine = config.defaultEngine;
+        }
 
         const hasExplicitSeason = season !== undefined && season !== null && season !== '' && isFinite(Number(season)) && Number(season) >= 0;
         const hasExplicitEp = episode !== undefined && episode !== null && episode !== '' && isFinite(Number(episode)) && Number(episode) >= 1;
@@ -3440,127 +3133,6 @@
         }
       }
 
-      /* ================================================================
-         ADMIN PANEL & CLEAN EXPORT
-         ================================================================ */
-      function openAdminGate() {
-        if (state.adminAuthed) { openAdminDashboard(); return; }
-        $('loginUser').value = '';
-        $('loginPass').value = '';
-        $('adminLoginOverlay').classList.add('open');
-        syncScrollLock();
-      }
-      function openAdminDashboard() {
-        $('adminLoginOverlay').classList.remove('open');
-        $('adminDashboard').classList.add('open');
-        syncScrollLock();
-        syncAdminFields();
-      }
-      function closeAdminDashboard() {
-        $('adminDashboard').classList.remove('open');
-        syncScrollLock();
-        if (location.hash === '#admin') history.replaceState(null, '', location.pathname);
-      }
-
-      function syncAdminFields() {
-        $('cfgTmdbKey').value = config.tmdbApiKey || '';
-        $('cfgEmbedBase').value = config.embedBase || 'https://nxsha.space';
-        $('cfgServer').value = NXSHA_SERVERS.includes(config.embedServer) ? config.embedServer : NXSHA_SERVERS[0];
-        $('cfgLang').value = config.defaultLang !== undefined ? config.defaultLang : 'hi';
-        $('cfgBrand').value = config.brandName || 'METFLIX';
-        $('cfgAdminUser').value = config.adminUser || '';
-        $('cfgAdminPass').value = config.adminPass || '';
-        $('ovEngine').textContent = config.embedBase || 'https://nxsha.space';
-        $('ovServer').textContent = config.embedServer || NXSHA_SERVERS[0];
-        $('ovLang').textContent = config.defaultLang || 'Auto';
-        $('statCustomCount').textContent = String((config.customTitles || []).length);
-        $('statHistoryCount').textContent = String(getHistory().length);
-        renderCustomTitlesList();
-      }
-
-      function renderCustomTitlesList() {
-        const list = config.customTitles || [];
-        const wrap = $('customTitlesList');
-        if (!list.length) { wrap.textContent = 'No custom titles added yet.'; return; }
-        wrap.innerHTML = list.map((t, idx) =>
-          '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">' +
-            '<span><strong>' + escapeHtml(mediaTitle(t)) + '</strong> (' + t.media_type.toUpperCase() + ' • ID ' + t.id + ')</span>' +
-            '<button class="btn btn-secondary btn-sm" data-del-custom="' + idx + '">Remove</button>' +
-          '</div>'
-        ).join('');
-        wrap.querySelectorAll('[data-del-custom]').forEach((b) => {
-          b.onclick = () => {
-            const idx = Number(b.getAttribute('data-del-custom'));
-            config.customTitles.splice(idx, 1);
-            SafeStorage.set(STORAGE_KEY, JSON.stringify(config));
-            syncAdminFields();
-            fetchCatalog(true);
-            showToast('Custom title removed');
-          };
-        });
-      }
-
-      function exportCleanHtml() {
-        const clone = document.documentElement.cloneNode(true);
-        clone.style.overflow = '';
-        const cloneBody = clone.querySelector('body');
-        if (cloneBody) cloneBody.style.overflow = '';
-        clone.querySelectorAll('.overlay, .admin-shell, .details-overlay, .player-fullscreen, .ep-drawer-backdrop').forEach((el) => el.classList.remove('open'));
-        const sp = clone.querySelector('#metflixSplash');
-        if (sp) { sp.classList.remove('fade-out', 'done'); }
-        const ifr = clone.querySelector('#playerIframe');
-        if (ifr) ifr.removeAttribute('src');
-        const tifr = clone.querySelector('#trailerIframe');
-        if (tifr) tifr.removeAttribute('src');
-        const heroBg = clone.querySelector('#heroBanner');
-        if (heroBg) heroBg.style.backgroundImage = '';
-        const detBg = clone.querySelector('#detailsHero');
-        if (detBg) detBg.style.backgroundImage = '';
-        const srvSel = clone.querySelector('#serverSelect');
-        if (srvSel) { srvSel.innerHTML = ''; srvSel.style.display = ''; }
-        const cfgSrvSel = clone.querySelector('#cfgServer');
-        if (cfgSrvSel) cfgSrvSel.innerHTML = '';
-        const lngSel = clone.querySelector('#langSelect');
-        if (lngSel) lngSel.style.display = '';
-        clone.querySelectorAll('input, textarea').forEach((inp) => { inp.value = ''; inp.removeAttribute('value'); inp.textContent = ''; });
-        ['#cwRow', '#wlRow', '#mediaGrid', '#shelfTop10Row', '#shelfNewRow', '#shelfKdramaRow', '#shelfSouthRow', '#shelfHindiSeriesRow', '#episodesList', '#seasonPills', '#epDrawerSeasons', '#epDrawerList', '#detailsMetaRow', '#detailsGenres', '#heroMeta', '#detailsCastRow', '#similarMoviesRow', '#actorCreditsGrid'].forEach((sel) => {
-          const el = clone.querySelector(sel);
-          if (el) el.innerHTML = '';
-        });
-        const customListClone = clone.querySelector('#customTitlesList');
-        if (customListClone) customListClone.textContent = 'No custom titles added yet.';
-        ['#cwSection', '#wlSection', '#shelfTop10Sec', '#shelfNewSec', '#shelfKdramaSec', '#shelfSouthSec', '#shelfHindiSeriesSec', '#detailsCastSection', '#detailsMovieExtras'].forEach((sel) => {
-          const el = clone.querySelector(sel);
-          if (el) el.style.display = 'none';
-        });
-        const homeShelvesClone = clone.querySelector('#homeShelves');
-        if (homeShelvesClone) homeShelvesClone.style.display = '';
-        const toast = clone.querySelector('#toast');
-        if (toast) { toast.className = 'toast'; toast.textContent = ''; }
-
-        let html = '<!DOCTYPE html>\n' + clone.outerHTML;
-        const startMarker = '/*__DEFAULT_CONFIG_START__*/';
-        const endMarker = '/*__DEFAULT_CONFIG_END__*/';
-        const sIdx = html.indexOf(startMarker);
-        const eIdx = html.indexOf(endMarker);
-        if (sIdx !== -1 && eIdx !== -1 && eIdx > sIdx) {
-          const safeJson = JSON.stringify(config, null, 2).replace(/<\//g, '<\\/');
-          const baked = startMarker + '\n      const DEFAULT_CONFIG = ' + safeJson + ';\n      ' + endMarker;
-          html = html.slice(0, sIdx) + baked + html.slice(eIdx + endMarker.length);
-        }
-
-        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'index.html';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast('Exported clean index.html with permanent settings!');
-      }
-
       function setCategory(cat) {
         state.category = cat;
         state.query = '';
@@ -3748,6 +3320,7 @@
       $('playerHudTop').addEventListener('touchstart', showPlayerHudTemporarily, { passive: true });
       $('playerHudTop').addEventListener('focusin', showPlayerHudTemporarily);
       $('engineSelect').onchange = () => {
+        state.userChangedEngine = true;
         state.currentEngine = $('engineSelect').value;
         updatePlayerFrame();
         showPlayerHudTemporarily();
@@ -3786,322 +3359,51 @@
         if ($('epDrawerBackdrop').classList.contains('open')) { $('epDrawerBackdrop').classList.remove('open'); showPlayerHudTemporarily(); return; }
         if ($('playerOverlay').classList.contains('open')) { closePlayer(false); return; }
         if ($('detailsOverlay').classList.contains('open')) { closeDetails(false); return; }
-        if ($('adminLoginOverlay').classList.contains('open')) { $('adminLoginOverlay').classList.remove('open'); syncScrollLock(); }
       });
 
-      // Admin triggers & actions
-      $('openAdminHeaderBtn').onclick = openAdminGate;
-      $('mobileAdminBtn').onclick = openAdminGate;
-      $('cancelLoginBtn').onclick = () => { $('adminLoginOverlay').classList.remove('open'); syncScrollLock(); };
-      $('adminLoginForm').onsubmit = (e) => {
-        e.preventDefault();
-        const u = $('loginUser').value.trim();
-        const p = $('loginPass').value;
-        if (u === config.adminUser && p === config.adminPass) {
-          state.adminAuthed = true;
-          openAdminDashboard();
-          showToast('Welcome back, Admin');
-        } else {
-          showToast('Invalid admin credentials');
-        }
-      };
-
-      document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
-        btn.onclick = () => {
-          document.querySelectorAll('.admin-nav-btn').forEach((b) => b.classList.remove('active'));
-          document.querySelectorAll('.admin-panel').forEach((p) => p.classList.remove('active'));
-          btn.classList.add('active');
-          $(btn.getAttribute('data-tab')).classList.add('active');
+      if ($('noticeCloseBtn')) {
+        $('noticeCloseBtn').onclick = () => {
+          const bar = $('noticeBar');
+          if (bar) bar.classList.remove('show');
         };
-      });
+      }
 
-      $('returnToSiteBtn').onclick = closeAdminDashboard;
-      $('returnToSiteTopBtn').onclick = closeAdminDashboard;
-      const doAdminSignOut = () => { state.adminAuthed = false; closeAdminDashboard(); showToast('Signed out'); };
-      $('adminSignOutBtn').onclick = doAdminSignOut;
-      if ($('adminSignOutTopBtn')) $('adminSignOutTopBtn').onclick = doAdminSignOut;
-
-      $('saveStreamBtn').onclick = () => {
-        const prevKey = config.tmdbApiKey;
-        config.tmdbApiKey = $('cfgTmdbKey').value.trim() || DEFAULT_CONFIG.tmdbApiKey;
-        config.embedBase = $('cfgEmbedBase').value.trim() || 'https://nxsha.space';
-        config.embedServer = $('cfgServer').value;
-        config.defaultLang = $('cfgLang').value;
-        state.currentServer = config.embedServer || NXSHA_SERVERS[0];
-        state.userChangedServer = false;
-        state.userChangedLang = false;
-        SafeStorage.set(STORAGE_KEY, JSON.stringify(config));
-        populateServerSelects();
-        syncAdminFields();
-        if (config.tmdbApiKey !== prevKey) {
-          state.tvMetaCache = {};
-          state.seasonCache = {};
-          fetchHomeShelves();
-          fetchCatalog(true);
-        }
-        showToast('Stream configuration saved');
-      };
-
-      $('addCustomTitleBtn').onclick = () => {
-        const title = $('customTitle').value.trim();
-        const id = Number($('customTmdbId').value.trim());
-        const type = $('customType').value;
-        const rawYear = $('customYear').value.trim();
-        const year = /^\d{4}$/.test(rawYear) ? rawYear : '2025';
-        const poster = $('customPoster').value.trim();
-        if (!title || !Number.isInteger(id) || id <= 0) { showToast('Enter a valid Title and numeric TMDB ID'); return; }
-        config.customTitles = config.customTitles || [];
-        config.customTitles.unshift({
-          id, media_type: type,
-          title: type === 'movie' ? title : undefined,
-          name: type === 'tv' ? title : undefined,
-          release_date: type === 'movie' ? (year + '-01-01') : undefined,
-          first_air_date: type === 'tv' ? (year + '-01-01') : undefined,
-          vote_average: 8.5, poster_path: poster, backdrop_path: poster,
-          overview: 'Added via METFLIX Admin Panel.'
-        });
-        SafeStorage.set(STORAGE_KEY, JSON.stringify(config));
-        $('customTitle').value = ''; $('customTmdbId').value = ''; $('customYear').value = ''; $('customPoster').value = '';
-        syncAdminFields();
-        fetchCatalog(true);
-        showToast('Added "' + title + '" to catalog');
-      };
-
-      $('saveSecurityBtn').onclick = () => {
-        const b = $('cfgBrand').value.trim();
-        const u = $('cfgAdminUser').value.trim();
-        const p = $('cfgAdminPass').value;
-        if (!u || !p) { showToast('Username and password cannot be empty'); return; }
-        config.brandName = b || 'METFLIX';
-        config.adminUser = u;
-        config.adminPass = p;
-        SafeStorage.set(STORAGE_KEY, JSON.stringify(config));
-        applyBranding();
-        showToast('Credentials & branding saved (Export to make permanent)');
-      };
-
-      $('exportCleanBtn').onclick = exportCleanHtml;
-      $('exportCleanTopBtn').onclick = exportCleanHtml;
-      $('resetDefaultsBtn').onclick = () => {
-        config = cloneDefaultConfig();
-        state.currentServer = config.embedServer || NXSHA_SERVERS[0];
-        state.userChangedServer = false;
-        state.userChangedLang = false;
-        SafeStorage.set(STORAGE_KEY, JSON.stringify(config));
-        applyBranding();
-        populateServerSelects();
-        syncAdminFields();
-        fetchCatalog(true);
-        showToast('Reset to METFLIX v9 defaults');
-      };
-
-      // Netflix-style METFLIX Opening Splash + Authentic Cinematic "Ta-Dum" Sound
-      function playMetflixTaDum() {
+      async function fetchRemoteConfig() {
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
-          if (ctx.state === 'suspended') { ctx.resume().catch(() => {}); }
-
-          // Master compressor to keep bass punchy & clean on phone/tablet speakers
-          const master = ctx.createDynamicsCompressor();
-          master.threshold.setValueAtTime(-14, ctx.currentTime);
-          master.knee.setValueAtTime(16, ctx.currentTime);
-          master.ratio.setValueAtTime(4, ctx.currentTime);
-          master.attack.setValueAtTime(0.004, ctx.currentTime);
-          master.release.setValueAtTime(0.22, ctx.currentTime);
-
-          const outGain = ctx.createGain();
-          outGain.gain.setValueAtTime(0.92, ctx.currentTime);
-          master.connect(outGain);
-          outGain.connect(ctx.destination);
-
-          // Procedural stereo cinema reverb impulse response (~1.85s warm hall tail)
-          const sr = ctx.sampleRate;
-          const irLen = Math.floor(sr * 1.85);
-          const irBuf = ctx.createBuffer(2, irLen, sr);
-          for (let ch = 0; ch < 2; ch++) {
-            const d = irBuf.getChannelData(ch);
-            let lp = 0;
-            for (let i = 0; i < irLen; i++) {
-              const env = Math.pow(1 - i / irLen, 2.7);
-              const white = Math.random() * 2 - 1;
-              lp = lp * 0.72 + white * 0.28; // warm dark room reflection
-              d[i] = lp * env;
-            }
+          const res = await fetch('./config.json?v=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data || typeof data !== 'object') return;
+          const prevKey = config.tmdbApiKey;
+          const prevCustom = JSON.stringify(config.customTitles || []);
+          remoteConfig = cloneConfigObj(data);
+          config = loadConfig();
+          if (!state.userChangedEngine && ENGINE_LABELS[config.defaultEngine]) {
+            state.currentEngine = config.defaultEngine;
           }
-          const reverb = ctx.createConvolver();
-          reverb.buffer = irBuf;
-          const reverbGain = ctx.createGain();
-          reverbGain.gain.setValueAtTime(0.42, ctx.currentTime);
-          reverb.connect(reverbGain);
-          reverbGain.connect(master);
-
-          // Short noise buffer for woody percussive ring/cabinet knock transients
-          const noiseLen = Math.floor(sr * 0.08);
-          const noiseBuf = ctx.createBuffer(1, noiseLen, sr);
-          const nd = noiseBuf.getChannelData(0);
-          for (let i = 0; i < noiseLen; i++) {
-            nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / noiseLen, 3.2);
+          if (!state.userChangedServer) {
+            state.currentServer = config.embedServer || NXSHA_SERVERS[0];
           }
-
-          function sendBus(node, panVal, wetAmt) {
-            let dest = node;
-            if (typeof ctx.createStereoPanner === 'function') {
-              const p = ctx.createStereoPanner();
-              p.pan.setValueAtTime(panVal || 0, ctx.currentTime);
-              node.connect(p);
-              dest = p;
-            }
-            dest.connect(master);
-            if (wetAmt > 0) {
-              const wg = ctx.createGain();
-              wg.gain.setValueAtTime(wetAmt, ctx.currentTime);
-              dest.connect(wg);
-              wg.connect(reverb);
-            }
+          populateServerSelects();
+          applyBranding();
+          applyAnnouncement();
+          const newCustom = JSON.stringify(config.customTitles || []);
+          if (config.tmdbApiKey !== prevKey) {
+            state.tvMetaCache = {};
+            state.seasonCache = {};
+            fetchHomeShelves();
+            fetchCatalog(true);
+          } else if (newCustom !== prevCustom && state.category === 'trending' && !state.query) {
+            fetchCatalog(true);
           }
-
-          // Woody percussive knock helper (like a heavy knock + timpani body)
-          function triggerKnock(startTime, baseFreq, peakFreq, clickFreq, gainAmt, decaySec, panVal) {
-            // 1. Pitched low-mid drum/wood body
-            const body = ctx.createOscillator();
-            const bodyGain = ctx.createGain();
-            body.type = 'sine';
-            body.frequency.setValueAtTime(peakFreq, startTime);
-            body.frequency.exponentialRampToValueAtTime(baseFreq, startTime + 0.09);
-            bodyGain.gain.setValueAtTime(0.0001, startTime);
-            bodyGain.gain.linearRampToValueAtTime(gainAmt, startTime + 0.008);
-            bodyGain.gain.exponentialRampToValueAtTime(0.0008, startTime + decaySec);
-            body.connect(bodyGain);
-            sendBus(bodyGain, panVal, 0.35);
-            body.start(startTime);
-            body.stop(startTime + decaySec + 0.04);
-
-            // 2. Second harmonic warmth (audible on mobile speakers!)
-            const harm = ctx.createOscillator();
-            const harmGain = ctx.createGain();
-            harm.type = 'triangle';
-            harm.frequency.setValueAtTime(peakFreq * 1.98, startTime);
-            harm.frequency.exponentialRampToValueAtTime(baseFreq * 2.0, startTime + 0.08);
-            harmGain.gain.setValueAtTime(0.0001, startTime);
-            harmGain.gain.linearRampToValueAtTime(gainAmt * 0.42, startTime + 0.006);
-            harmGain.gain.exponentialRampToValueAtTime(0.0008, startTime + decaySec * 0.65);
-            harm.connect(harmGain);
-            sendBus(harmGain, panVal, 0.25);
-            harm.start(startTime);
-            harm.stop(startTime + decaySec);
-
-            // 3. Woody cabinet knock transient (bandpass noise burst)
-            const ns = ctx.createBufferSource();
-            ns.buffer = noiseBuf;
-            const bp = ctx.createBiquadFilter();
-            bp.type = 'bandpass';
-            bp.frequency.setValueAtTime(clickFreq, startTime);
-            bp.Q.setValueAtTime(3.2, startTime);
-            const nsGain = ctx.createGain();
-            nsGain.gain.setValueAtTime(gainAmt * 0.72, startTime);
-            nsGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.055);
-            ns.connect(bp);
-            bp.connect(nsGain);
-            sendBus(nsGain, panVal, 0.45);
-            ns.start(startTime);
-            ns.stop(startTime + 0.07);
-          }
-
-          const t0 = ctx.currentTime + 0.04;
-          // Beat 1: "Ta-" (tight woody knock, slight left)
-          triggerKnock(t0, 73.42, 158, 760, 0.54, 0.22, -0.18);
-
-          // Beat 2: "-DUM" (heavier resonant knock 0.26s later, slight right)
-          const t1 = t0 + 0.26;
-          triggerKnock(t1, 73.42, 174, 580, 0.72, 0.52, 0.10);
-
-          // Deep sub-octave D1 warmth under Beat 2
-          const sub = ctx.createOscillator();
-          const subGain = ctx.createGain();
-          sub.type = 'sine';
-          sub.frequency.setValueAtTime(73.42, t1);
-          sub.frequency.exponentialRampToValueAtTime(36.71, t1 + 0.22);
-          subGain.gain.setValueAtTime(0.0001, t1);
-          subGain.gain.linearRampToValueAtTime(0.45, t1 + 0.018);
-          subGain.gain.exponentialRampToValueAtTime(0.0008, t1 + 1.15);
-          sub.connect(subGain);
-          subGain.connect(master);
-          sub.start(t1);
-          sub.stop(t1 + 1.2);
-
-          // Signature Cinematic "Blossom" Swell (lush detuned D5 / reversed-guitar bloom)
-          const bloomBus = ctx.createBiquadFilter();
-          bloomBus.type = 'lowpass';
-          bloomBus.frequency.setValueAtTime(520, t1);
-          bloomBus.frequency.exponentialRampToValueAtTime(1650, t1 + 0.36);
-          bloomBus.frequency.exponentialRampToValueAtTime(420, t1 + 1.55);
-          bloomBus.Q.setValueAtTime(0.9, t1);
-          sendBus(bloomBus, 0, 0.85);
-
-          // Layered D-centered cinema chord (D2, A2, D3x2, F#3 soft, A3, D4, airy B4 & E5 shimmer)
-          const voices = [
-            { f: 73.42,  det: 0,   type: 'sine',     vol: 0.34, atk: 0.05, hold: 0.35, end: 1.55 },
-            { f: 110.00, det: -3,  type: 'triangle', vol: 0.16, atk: 0.08, hold: 0.38, end: 1.50 },
-            { f: 146.83, det: -5,  type: 'triangle', vol: 0.15, atk: 0.07, hold: 0.42, end: 1.55 },
-            { f: 146.83, det: 5,   type: 'sine',     vol: 0.15, atk: 0.09, hold: 0.44, end: 1.55 },
-            { f: 185.00, det: 2,   type: 'sine',     vol: 0.045, atk: 0.18, hold: 0.48, end: 1.45 },
-            { f: 220.00, det: -4,  type: 'sine',     vol: 0.11, atk: 0.14, hold: 0.46, end: 1.52 },
-            { f: 293.66, det: 4,   type: 'sine',     vol: 0.10, atk: 0.16, hold: 0.50, end: 1.58 },
-            { f: 493.88, det: 3,   type: 'sine',     vol: 0.042, atk: 0.30, hold: 0.62, end: 1.55 },
-            { f: 659.25, det: -3,  type: 'sine',     vol: 0.028, atk: 0.38, hold: 0.70, end: 1.58 }
-          ];
-
-          voices.forEach((v) => {
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.type = v.type;
-            osc.frequency.setValueAtTime(v.f, t1);
-            if (v.det) osc.detune.setValueAtTime(v.det, t1);
-            g.gain.setValueAtTime(0.0001, t1);
-            g.gain.linearRampToValueAtTime(v.vol, t1 + v.atk);
-            g.gain.setValueAtTime(v.vol * 0.92, t1 + v.hold);
-            g.gain.exponentialRampToValueAtTime(0.0005, t1 + v.end);
-            osc.connect(g);
-            g.connect(bloomBus);
-            osc.start(t1);
-            osc.stop(t1 + v.end + 0.06);
-          });
-
-          setTimeout(() => { try { ctx.close(); } catch (e) {} }, 2600);
         } catch (e) {}
       }
 
-      function runOpeningSplash() {
-        const splash = $('metflixSplash');
-        if (!splash) return;
-        if (location.hash === '#admin' || location.hash.startsWith('#play-')) {
-          splash.classList.add('done');
-          return;
-        }
-        const brand = (config.brandName || 'METFLIX').trim().toUpperCase();
-        if (brand !== 'METFLIX') {
-          $('mfSplashSvg').style.display = 'none';
-          const customEl = $('mfCustomBrandSplash');
-          customEl.textContent = brand;
-          customEl.style.display = 'block';
-        }
-        playMetflixTaDum();
-        const finishSplash = () => {
-          if (splash.classList.contains('fade-out')) return;
-          splash.classList.add('fade-out');
-          setTimeout(() => splash.classList.add('done'), 440);
-        };
-        splash.addEventListener('click', finishSplash, { once: true });
-        setTimeout(finishSplash, 1850);
-      }
-
       // Boot sequence
-      runOpeningSplash();
-      initEyeToggles();
       populateServerSelects();
       applyBranding();
+      applyAnnouncement();
+      fetchRemoteConfig();
       renderHero(FALLBACK_CATALOG[0]);
       renderGrid((config.customTitles || []).concat(FALLBACK_CATALOG), false);
       renderContinueWatching();
@@ -4112,7 +3414,6 @@
 
       async function handleDeepLinkHash() {
         const h = location.hash || '';
-        if (h === '#admin') { openAdminGate(); return; }
         if (h === '#play' && !state.currentMedia) {
           try { history.replaceState(null, '', location.pathname); } catch (e) {}
           return;
@@ -4154,7 +3455,6 @@
 
       handleDeepLinkHash();
       window.addEventListener('hashchange', () => {
-        if (location.hash === '#admin') { openAdminGate(); return; }
         if (location.hash.startsWith('#title-') || location.hash.startsWith('#play-')) handleDeepLinkHash();
       });
     })();
