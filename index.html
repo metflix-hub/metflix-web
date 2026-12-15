@@ -492,52 +492,93 @@
       position: absolute; inset: 0; width: 100%; height: 100%;
       border: none; background: #000; z-index: 1;
     }
-    .player-reveal-strip {
-      position: absolute; top: 0; left: 0; right: 190px;
-      height: calc(54px + env(safe-area-inset-top));
-      z-index: 4; background: transparent;
+    /* Compact Bottom-Center Dock (Zero Overlap With Top, Left, Seekbar, or Corner Player Controls) */
+    .player-bottom-dock {
+      position: fixed;
+      left: 50%;
+      bottom: max(8px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: rgba(10, 12, 20, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.58);
+      pointer-events: auto;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .player-bottom-dock.collapsed {
+      opacity: 0;
+      transform: translateX(-50%) translateY(16px);
       pointer-events: none;
     }
-    .player-hud-top.faded + .player-reveal-strip {
+    .player-bottom-dock.locked-hidden,
+    .player-dock-reveal.locked-hidden,
+    .player-bottom-dock.pip-hidden,
+    .player-dock-reveal.pip-hidden {
+      display: none !important;
+    }
+    .dock-icon-btn {
+      width: 28px; height: 28px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #F8F9FC; font-size: 13px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; padding: 0;
+      touch-action: manipulation;
+    }
+    .dock-icon-btn:active, .dock-pill:active, .player-dock-reveal:active { transform: scale(0.94); }
+    .dock-pill {
+      height: 28px; padding: 0 10px; border-radius: 999px;
+      border: 1px solid rgba(229, 9, 20, 0.6);
+      background: rgba(229, 9, 20, 0.2);
+      color: #FF6B72; font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 4px;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      touch-action: manipulation;
+    }
+    .dock-select {
+      height: 28px; max-width: 116px; padding: 0 8px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(18, 20, 32, 0.92);
+      color: #F8F9FC; font-size: 11.5px; font-weight: 700;
+      outline: none; cursor: pointer; flex-shrink: 0;
+    }
+    .player-dock-reveal {
+      position: fixed;
+      left: 50%;
+      bottom: max(6px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 6;
+      width: 54px; height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(10, 12, 20, 0.76);
+      color: rgba(248, 249, 252, 0.9);
+      font-size: 11px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.22s ease;
+      touch-action: manipulation;
+    }
+    .player-bottom-dock.collapsed + .player-dock-reveal {
+      opacity: 0.42;
       pointer-events: auto;
     }
-    .player-hud-top {
-      position: absolute; top: 0; left: 0; right: 0; z-index: 6;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 26px max(16px, env(safe-area-inset-left));
-      background: linear-gradient(180deg, rgba(0,0,0,0.86) 0%, rgba(0,0,0,0.42) 68%, rgba(0,0,0,0) 100%);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      pointer-events: none;
+    .player-bottom-dock.collapsed + .player-dock-reveal:hover {
+      opacity: 0.92;
     }
-    .player-hud-top.faded { opacity: 0; transform: translateY(-10px); }
-    .player-hud-left, .player-hud-right {
-      display: flex; align-items: center; gap: 8px; pointer-events: auto;
-    }
-    .player-hud-top.faded .player-hud-left,
-    .player-hud-top.faded .player-hud-right { pointer-events: none; }
-    .player-hud-left { min-width: 0; flex: 0 1 auto; }
-    .hud-back-btn {
-      width: 38px; height: 38px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.22); background: rgba(12,15,24,0.72);
-      color: #fff; font-size: 20px; line-height: 1;
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0;
-    }
-    .hud-title-wrap { min-width: 0; display: flex; flex-direction: column; }
-    .hud-title { font-size: 15.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hud-sub { font-size: 11.5px; color: rgba(226,232,240,0.82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hud-pill {
-      height: 34px; padding: 0 11px; border-radius: 9px;
+      height: 30px; padding: 0 10px; border-radius: 8px;
       border: 1px solid rgba(255,255,255,0.2); background: rgba(12,15,24,0.78);
-      color: #F8F9FC; font-size: 12px; font-weight: 700;
-      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap;
-    }
-    .hud-pill:active, .hud-back-btn:active { transform: scale(0.95); }
-    .hud-pill.accent { border-color: rgba(229,9,20,0.65); background: rgba(229,9,20,0.18); color: #FF4D57; }
-    .hud-select {
-      height: 34px; max-width: 155px; padding: 0 8px; border-radius: 9px;
-      border: 1px solid rgba(255,255,255,0.2); background: rgba(12,15,24,0.84);
-      color: #F8F9FC; font-size: 11.5px; font-weight: 700; outline: none; cursor: pointer;
+      color: #F8F9FC; font-size: 11.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap;
     }
 
     /* In-Player Slide-Over Episodes Drawer */
@@ -637,11 +678,10 @@
       .details-hero { min-height: 48vh; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 20px max(14px, env(safe-area-inset-left)); }
       .details-body { padding: 6px 14px 48px; }
       .ep-card { flex: 0 0 218px; }
-      .player-hud-top { padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 22px max(10px, env(safe-area-inset-left)); gap: 6px; flex-wrap: wrap; }
-      .player-hud-right { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
-      .player-hud-right::-webkit-scrollbar { display: none; }
-      .hud-pill { height: 31px; padding: 0 9px; font-size: 11px; flex-shrink: 0; }
-      .hud-select { height: 31px; max-width: 112px; font-size: 11px; flex-shrink: 0; }
+      .player-bottom-dock { bottom: max(6px, env(safe-area-inset-bottom)); gap: 5px; padding: 3px 6px; }
+      .dock-icon-btn { width: 26px; height: 26px; font-size: 12px; }
+      .dock-pill { height: 26px; padding: 0 8px; font-size: 10.5px; }
+      .dock-select { height: 26px; max-width: 104px; font-size: 11px; }
     }
   
     /* ================================================================
@@ -1119,46 +1159,35 @@
   <div class="player-fullscreen" id="playerOverlay">
     <iframe id="playerIframe" frameborder="0" allowfullscreen allow="autoplay; fullscreen; picture-in-picture; encrypted-media; accelerometer; gyroscope; clipboard-write" referrerpolicy="origin"></iframe>
 
-    <div class="player-hud-top" id="playerHudTop">
-      <div class="player-hud-left">
-        <button type="button" class="hud-back-btn" id="closePlayerBtn" aria-label="Back">&larr;</button>
-        <div class="hud-title-wrap">
-          <div class="hud-title" id="playerTitle">Title</div>
-          <div class="hud-sub" id="playerSub">Server: Nitro - [Multi-Lang]</div>
-        </div>
-      </div>
-      <div class="player-hud-right">
-        <button type="button" class="hud-pill accent" id="playerEpisodesBtn" style="display:none;">Episodes</button>
-        <button type="button" class="hud-pill" id="playerNextEpBtn" style="display:none;">Next &#9197;</button>
-        <select class="hud-select" id="engineSelect" aria-label="Streaming Engine" style="max-width:128px;">
-          <option value="nxsha">Nxsha (17)</option>
-          <option value="vidsrc_buzz">VidSrc Buzz</option>
-          <option value="vidlink">VidLink</option>
-          <option value="vidcore">VidCore</option>
-          <option value="videm">Videm</option>
-          <option value="vidsrc_mov">VidSrc Mov</option>
-          <option value="vidsrc_me">VidSrc Me</option>
-        </select>
-        <select class="hud-select" id="serverSelect" aria-label="Select Server"></select>
-        <select class="hud-select" id="langSelect" aria-label="Default Audio" style="max-width:96px;">
-          <option value="hi">Hindi</option>
-          <option value="en">English</option>
-          <option value="es">Spanish</option>
-          <option value="fr">French</option>
-          <option value="">Auto</option>
-        </select>
-        <a class="hud-pill" id="downloadStreamBtn" href="#" target="_blank" rel="noopener">&#11015;</a>
-        <button type="button" class="hud-pill" id="hideHudBtn" title="Hide Top Bar" aria-label="Hide Top Bar">&#9650;</button>
-      </div>
+    <!-- Compact Bottom-Center Player Pill (No Top Bar) -->
+    <div class="player-bottom-dock" id="playerBottomDock">
+      <button type="button" class="dock-icon-btn" id="closePlayerBtn" title="Exit Player" aria-label="Exit Player" style="display:none;">&larr;</button>
+      <button type="button" class="dock-icon-btn" id="playerLockBtn" title="Lock Screen Touches" aria-label="Lock Screen Touches" style="display:none;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </button>
+      <select class="dock-select" id="engineSelect" aria-label="Streaming Server">
+        <option value="nxsha">Nxsha (17)</option>
+        <option value="vidsrc_buzz">VidSrc Buzz</option>
+        <option value="vidlink">VidLink</option>
+        <option value="vidcore">VidCore</option>
+        <option value="videm">Videm</option>
+        <option value="vidsrc_mov">VidSrc Mov</option>
+        <option value="vidsrc_me">VidSrc Me</option>
+      </select>
+      <button type="button" class="dock-pill" id="playerEpisodesBtn" style="display:none;">Ep</button>
+      <button type="button" class="dock-icon-btn" id="hideHudBtn" title="Hide Controls" aria-label="Hide Controls">&#9660;</button>
     </div>
-    <div class="player-reveal-strip" id="playerRevealStrip"></div>
+    <button type="button" class="player-dock-reveal" id="playerDockRevealBtn" title="Show Server &amp; Lock" aria-label="Show Controls">&#9650;</button>
 
     <!-- In-Player Slide-Over Episodes Drawer -->
     <div class="ep-drawer-backdrop" id="epDrawerBackdrop">
       <div class="ep-drawer" id="epDrawer">
         <div class="ep-drawer-head">
           <h4 id="epDrawerTitle">Episodes</h4>
-          <button type="button" class="details-close-btn" id="epDrawerCloseBtn" style="width:32px;height:32px;font-size:18px;">&times;</button>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="hud-pill" id="playerNextEpBtn" style="display:none;">Next &#9197;</button>
+            <button type="button" class="details-close-btn" id="epDrawerCloseBtn" style="width:32px;height:32px;font-size:18px;">&times;</button>
+          </div>
         </div>
         <div class="ep-drawer-seasons" id="epDrawerSeasons"></div>
         <div class="ep-drawer-list" id="epDrawerList"></div>
@@ -1436,7 +1465,6 @@
         playerSeq: 0,
         userChangedEngine: false,
         userChangedServer: false,
-        userChangedLang: false,
         hudFadeTimer: null
       };
 
@@ -1731,15 +1759,6 @@
           state.currentEngine = getDefaultEngineId();
         }
         $('engineSelect').value = state.currentEngine;
-
-        const html = NXSHA_SERVERS.map((s) => '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>').join('');
-        $('serverSelect').innerHTML = html;
-        const srv = NXSHA_SERVERS.includes(state.currentServer) ? state.currentServer : NXSHA_SERVERS[0];
-        $('serverSelect').value = srv;
-        if (!state.userChangedLang) {
-          const lang = config.defaultLang !== undefined ? config.defaultLang : 'hi';
-          $('langSelect').value = lang;
-        }
       }
 
       function applyAnnouncement() {
@@ -2833,19 +2852,6 @@
       /* ================================================================
          FULL-SCREEN VIDEO PLAYER + IN-PLAYER EPISODE SWITCHER DRAWER
          ================================================================ */
-      function isNxshaEngine(engId) {
-        const srvObj = getServerById(engId);
-        return !!(srvObj && srvObj.type === 'nxsha');
-      }
-
-      function getActiveSourceLabel(eng, srv) {
-        const srvObj = getServerById(eng);
-        if (srvObj && srvObj.type === 'nxsha') {
-          return srv || state.currentServer;
-        }
-        return (srvObj && srvObj.name) || eng;
-      }
-
       function fillTemplateUrl(tpl, id, s, e) {
         return String(tpl || '')
           .replace(/\{id\}/gi, encodeURIComponent(String(id)))
@@ -2903,20 +2909,49 @@
 
       function hidePlayerHudNow() {
         clearTimeout(state.hudFadeTimer);
-        const hud = $('playerHudTop');
-        if (hud) hud.classList.add('faded');
+        const dock = $('playerBottomDock');
+        if (dock) dock.classList.add('collapsed');
+        try {
+          if (document.activeElement && dock && dock.contains(document.activeElement)) {
+            document.activeElement.blur();
+          }
+        } catch (e) {}
       }
 
       function showPlayerHudTemporarily() {
-        const hud = $('playerHudTop');
-        hud.classList.remove('faded');
+        const dock = $('playerBottomDock');
+        if (!dock) return;
+        dock.classList.remove('collapsed');
         clearTimeout(state.hudFadeTimer);
         state.hudFadeTimer = setTimeout(() => {
+          if (document.activeElement === $('engineSelect')) return;
           if ($('playerOverlay').classList.contains('open') && !$('epDrawerBackdrop').classList.contains('open')) {
-            hud.classList.add('faded');
+            dock.classList.add('collapsed');
           }
-        }, 3200);
+        }, 4200);
       }
+
+      window.__metflixSetLocked = (locked) => {
+        const dock = $('playerBottomDock');
+        const rev = $('playerDockRevealBtn');
+        if (dock) dock.classList.toggle('locked-hidden', !!locked);
+        if (rev) rev.classList.toggle('locked-hidden', !!locked);
+        if (!locked && $('playerOverlay').classList.contains('open')) {
+          showPlayerHudTemporarily();
+        }
+      };
+
+      window.__metflixSetPip = (inPip) => {
+        const dock = $('playerBottomDock');
+        const rev = $('playerDockRevealBtn');
+        if (dock) dock.classList.toggle('pip-hidden', !!inPip);
+        if (rev) rev.classList.toggle('pip-hidden', !!inPip);
+        if (inPip) {
+          $('epDrawerBackdrop').classList.remove('open');
+        } else if ($('playerOverlay').classList.contains('open')) {
+          showPlayerHudTemporarily();
+        }
+      };
 
       function notifyNativePlayerMode(active) {
         try {
@@ -2944,25 +2979,14 @@
         if (!state.currentMedia) return;
         const eng = $('engineSelect').value || state.currentEngine || getDefaultEngineId();
         state.currentEngine = eng;
-        const isNxsha = isNxshaEngine(eng);
-        $('serverSelect').style.display = isNxsha ? 'inline-block' : 'none';
-        $('langSelect').style.display = isNxsha ? 'inline-block' : 'none';
 
-        const srv = $('serverSelect').value || state.currentServer;
-        const lang = $('langSelect').value;
+        const srv = state.currentServer || config.embedServer || NXSHA_SERVERS[0];
+        const lang = config.defaultLang !== undefined ? config.defaultLang : 'hi';
         state.currentServer = srv;
 
         const type = mediaType(state.currentMedia);
         const url = buildEmbedUrl(state.currentMedia, state.currentSeason, state.currentEpisode, srv, lang, eng);
         loadPlayerIframeUrl(url);
-        $('downloadStreamBtn').href = buildDownloadUrl(state.currentMedia, state.currentSeason, state.currentEpisode);
-
-        const sourceLabel = getActiveSourceLabel(eng, srv);
-        $('playerTitle').textContent = mediaTitle(state.currentMedia);
-        const epPart = type === 'tv'
-          ? ('S' + state.currentSeason + ' • E' + state.currentEpisode + (state.currentEpTitle ? (' — ' + state.currentEpTitle) : '') + ' • ')
-          : '';
-        $('playerSub').textContent = epPart + sourceLabel;
 
         // Immediately persist exact Season & Episode and mark watched
         if (type === 'tv') {
@@ -3043,12 +3067,14 @@
 
         populateServerSelects();
         $('engineSelect').value = getServerById(state.currentEngine) ? state.currentEngine : getDefaultEngineId();
-        $('serverSelect').value = NXSHA_SERVERS.includes(state.currentServer) ? state.currentServer : NXSHA_SERVERS[0];
-        if (!state.userChangedLang) {
-          $('langSelect').value = config.defaultLang !== undefined ? config.defaultLang : 'hi';
-        }
+        const isNativeApp = !!(window.MetflixNative && typeof window.MetflixNative.setPlayerMode === 'function');
+        const hasNativeLock = !!(window.MetflixNative && typeof window.MetflixNative.toggleTouchLock === 'function');
+        $('closePlayerBtn').style.display = isNativeApp ? 'none' : 'inline-flex';
+        $('playerLockBtn').style.display = hasNativeLock ? 'inline-flex' : 'none';
         $('playerEpisodesBtn').style.display = isTv ? 'inline-flex' : 'none';
         $('playerNextEpBtn').style.display = isTv ? 'inline-flex' : 'none';
+        $('playerBottomDock').classList.remove('locked-hidden', 'pip-hidden');
+        $('playerDockRevealBtn').classList.remove('locked-hidden', 'pip-hidden');
 
         $('epDrawerBackdrop').classList.remove('open');
         $('playerOverlay').classList.add('open');
@@ -3073,7 +3099,6 @@
               const found = eps.find((x) => Number(x.episode_number) === state.currentEpisode);
               if (found && found.name && !state.currentEpTitle) {
                 state.currentEpTitle = found.name;
-                $('playerSub').textContent = 'S' + state.currentSeason + ' • E' + state.currentEpisode + ' — ' + found.name + ' • ' + getActiveSourceLabel(state.currentEngine, state.currentServer);
                 saveHistory(state.currentMedia, state.currentSeason, state.currentEpisode, found.name);
               }
             });
@@ -3096,6 +3121,18 @@
         }
       }
       window.__metflixClosePlayer = () => closePlayer(false);
+      window.__metflixHandleBack = () => {
+        if ($('epDrawerBackdrop').classList.contains('open')) {
+          $('epDrawerBackdrop').classList.remove('open');
+          showPlayerHudTemporarily();
+          return 'drawer';
+        }
+        if ($('playerOverlay').classList.contains('open')) {
+          closePlayer(false);
+          return 'player';
+        }
+        return 'none';
+      };
 
       async function openEpisodeDrawer() {
         if (!state.currentMedia || mediaType(state.currentMedia) !== 'tv') return;
@@ -3105,7 +3142,7 @@
         $('epDrawerSeasons').innerHTML = '';
         $('epDrawerList').innerHTML = '<div class="ep-loading">Loading seasons &amp; episodes...</div>';
         $('epDrawerBackdrop').classList.add('open');
-        $('playerHudTop').classList.remove('faded');
+        $('playerBottomDock').classList.add('collapsed');
         clearTimeout(state.hudFadeTimer);
 
         const seasons = await ensurePlayerSeasonsLoaded(state.currentMedia, pSeq);
@@ -3394,22 +3431,39 @@
         $('episodesList').classList.toggle('grid-mode', isGrid);
       };
 
-      // Full-screen Player controls
+      // Full-screen Player bottom-center dock controls
       $('closePlayerBtn').onclick = () => closePlayer(false);
-      $('hideHudBtn').onclick = hidePlayerHudNow;
-      $('playerRevealStrip').addEventListener('click', showPlayerHudTemporarily);
-      $('playerRevealStrip').addEventListener('touchstart', showPlayerHudTemporarily, { passive: true });
-      $('playerHudTop').addEventListener('touchstart', showPlayerHudTemporarily, { passive: true });
-      $('playerHudTop').addEventListener('focusin', showPlayerHudTemporarily);
+      $('playerLockBtn').onclick = () => {
+        try {
+          if (window.MetflixNative && typeof window.MetflixNative.toggleTouchLock === 'function') {
+            window.MetflixNative.toggleTouchLock();
+          }
+        } catch (e) {}
+      };
+      $('hideHudBtn').onclick = (e) => {
+        e.stopPropagation();
+        hidePlayerHudNow();
+      };
+      $('playerDockRevealBtn').onclick = showPlayerHudTemporarily;
+      const keepDockAlive = (e) => {
+        if (e && e.target && e.target.closest && e.target.closest('#hideHudBtn, #playerLockBtn')) return;
+        showPlayerHudTemporarily();
+      };
+      $('playerBottomDock').addEventListener('touchstart', keepDockAlive, { passive: true });
+      $('playerBottomDock').addEventListener('focusin', keepDockAlive);
+      $('engineSelect').addEventListener('blur', () => {
+        if ($('playerOverlay').classList.contains('open') && !$('playerBottomDock').classList.contains('collapsed')) {
+          showPlayerHudTemporarily();
+        }
+      });
       $('engineSelect').onchange = () => {
         state.userChangedEngine = true;
         state.currentEngine = $('engineSelect').value;
+        try { $('engineSelect').blur(); } catch (e) {}
         updatePlayerFrame();
         showPlayerHudTemporarily();
         showToast('Switched to ' + $('engineSelect').options[$('engineSelect').selectedIndex].text);
       };
-      $('serverSelect').onchange = () => { state.userChangedServer = true; updatePlayerFrame(); showPlayerHudTemporarily(); };
-      $('langSelect').onchange = () => { state.userChangedLang = true; updatePlayerFrame(); showPlayerHudTemporarily(); };
       $('playerEpisodesBtn').onclick = openEpisodeDrawer;
       $('playerNextEpBtn').onclick = playNextEpisode;
       $('epDrawerCloseBtn').onclick = () => {
@@ -3517,7 +3571,6 @@
           if (meta && meta.id && state.currentMedia && String(state.currentMedia.id) === String(id)) {
             const fullItem = Object.assign({ media_type: isTv ? 'tv' : 'movie' }, meta);
             state.currentMedia = fullItem;
-            $('playerTitle').textContent = mediaTitle(fullItem);
             saveHistory(fullItem, state.currentSeason, state.currentEpisode, state.currentEpTitle);
           }
           return;
