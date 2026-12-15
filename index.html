@@ -1293,7 +1293,6 @@
           <option value="fr">French</option>
           <option value="">Auto</option>
         </select>
-        <button type="button" class="hud-pill" id="playerChromeBtn" style="display:none;" title="Open in Chrome Player">Chrome &#8599;</button>
         <a class="hud-pill" id="downloadStreamBtn" href="#" target="_blank" rel="noopener">&#11015;</a>
       </div>
     </div>
@@ -3276,8 +3275,6 @@
         }
         $('playerEpisodesBtn').style.display = isTv ? 'inline-flex' : 'none';
         $('playerNextEpBtn').style.display = isTv ? 'inline-flex' : 'none';
-        const hasChromeBridge = !!(window.MetflixNative && typeof window.MetflixNative.openInChrome === 'function');
-        $('playerChromeBtn').style.display = hasChromeBridge ? 'inline-flex' : 'none';
 
         $('epDrawerBackdrop').classList.remove('open');
         $('playerOverlay').classList.add('open');
@@ -3760,24 +3757,6 @@
       $('langSelect').onchange = () => { state.userChangedLang = true; updatePlayerFrame(); showPlayerHudTemporarily(); };
       $('playerEpisodesBtn').onclick = openEpisodeDrawer;
       $('playerNextEpBtn').onclick = playNextEpisode;
-      $('playerChromeBtn').onclick = () => {
-        if (!state.currentMedia) return;
-        const type = mediaType(state.currentMedia);
-        const eng = $('engineSelect').value || state.currentEngine || 'nxsha';
-        const baseUrl = (location.origin && location.origin !== 'null')
-          ? (location.origin + location.pathname)
-          : 'https://metflix-hub.github.io/metflix-web/';
-        const deepHash = type === 'tv'
-          ? ('#play-tv-' + state.currentMedia.id + '-' + state.currentSeason + '-' + state.currentEpisode + '-' + encodeURIComponent(eng))
-          : ('#play-movie-' + state.currentMedia.id + '-' + encodeURIComponent(eng));
-        const targetUrl = baseUrl + deepHash;
-        loadPlayerIframeUrl('about:blank');
-        if (window.MetflixNative && typeof window.MetflixNative.openInChrome === 'function') {
-          window.MetflixNative.openInChrome(targetUrl);
-        } else {
-          window.open(targetUrl, '_blank', 'noopener');
-        }
-      };
       $('epDrawerCloseBtn').onclick = () => {
         $('epDrawerBackdrop').classList.remove('open');
         showPlayerHudTemporarily();
