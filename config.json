@@ -15,8 +15,8 @@
       "id": "nxsha",
       "name": "Nxsha (17)",
       "type": "nxsha",
-      "movieUrl": "https://nxsha.space/embed/movie/{id}",
-      "tvUrl": "https://nxsha.space/embed/tv/{id}/{s}/{e}",
+      "movieUrl": "https://nxsha.space/embed/movie/{id}?color=netflix",
+      "tvUrl": "https://nxsha.space/embed/tv/{id}/{s}/{e}?color=netflix",
       "enabled": true
     },
     {
