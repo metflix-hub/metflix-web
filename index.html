@@ -1249,6 +1249,16 @@
         'Ophn'
       ];
 
+      const FALLBACK_SERVERS = [
+        { id: 'nxsha', name: 'Nxsha (17)', type: 'nxsha', movieUrl: 'https://nxsha.space/embed/movie/{id}', tvUrl: 'https://nxsha.space/embed/tv/{id}/{s}/{e}', enabled: true },
+        { id: 'vidsrc_buzz', name: 'VidSrc Buzz', type: 'template', movieUrl: 'https://vidsrc.buzz/embed/movie/{id}', tvUrl: 'https://vidsrc.buzz/embed/tv/{id}/{s}/{e}', enabled: true },
+        { id: 'vidlink', name: 'VidLink', type: 'template', movieUrl: 'https://vidlink.pro/movie/{id}', tvUrl: 'https://vidlink.pro/tv/{id}/{s}/{e}', enabled: true },
+        { id: 'vidcore', name: 'VidCore', type: 'template', movieUrl: 'https://vidcore.io/movie/{id}?autoPlay=true&theme=E50914', tvUrl: 'https://vidcore.io/tv/{id}/{s}/{e}?autoPlay=true&theme=E50914&nextButton=true', enabled: true },
+        { id: 'videm', name: 'Videm', type: 'template', movieUrl: 'https://videm.buzz/embed/movie/{id}', tvUrl: 'https://videm.buzz/embed/tv/{id}/{s}/{e}', enabled: true },
+        { id: 'vidsrc_mov', name: 'VidSrc Mov', type: 'template', movieUrl: 'https://vidsrc.mov/embed/movie/{id}', tvUrl: 'https://vidsrc.mov/embed/tv/{id}/{s}/{e}', enabled: true },
+        { id: 'vidsrc_me', name: 'VidSrc Me', type: 'template', movieUrl: 'https://vidsrc.me/embed/movie?tmdb={id}', tvUrl: 'https://vidsrc.me/embed/tv?tmdb={id}&season={s}&episode={e}', enabled: true }
+      ];
+
       const FALLBACK_CONFIG = {
         brandName: 'METFLIX',
         tmdbApiKey: 'e998728d1d80f25460911a3c500cf3b9',
@@ -1261,6 +1271,7 @@
         oneServer: false,
         keepServerOnError: false,
         announcement: '',
+        servers: FALLBACK_SERVERS,
         customTitles: []
       };
 
@@ -1298,12 +1309,61 @@
         set(k, v) { try { localStorage.setItem(k, v); } catch (e) { _memStore[k] = v; } }
       };
 
+      function isSafeHttpUrl(u) {
+        return typeof u === 'string' && /^https?:\/\//i.test(u.trim());
+      }
+
+      function sanitizeServers(list) {
+        if (!Array.isArray(list) || !list.length) {
+          return FALLBACK_SERVERS.map((s) => Object.assign({}, s));
+        }
+        const seen = new Set();
+        const cleaned = [];
+        list.forEach((raw, idx) => {
+          if (!raw || typeof raw !== 'object') return;
+          const id = String(raw.id || ('server_' + (idx + 1))).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+          if (!id || seen.has(id)) return;
+          const name = String(raw.name || id).trim();
+          const type = raw.type === 'nxsha' ? 'nxsha' : 'template';
+          const movieUrl = String(raw.movieUrl || '').trim();
+          const tvUrl = String(raw.tvUrl || '').trim();
+          if (type !== 'nxsha' && (!isSafeHttpUrl(movieUrl) || !isSafeHttpUrl(tvUrl))) return;
+          seen.add(id);
+          cleaned.push({
+            id,
+            name: name || id,
+            type,
+            movieUrl: isSafeHttpUrl(movieUrl) ? movieUrl : ('https://nxsha.space/embed/movie/{id}'),
+            tvUrl: isSafeHttpUrl(tvUrl) ? tvUrl : ('https://nxsha.space/embed/tv/{id}/{s}/{e}'),
+            enabled: raw.enabled !== false
+          });
+        });
+        return cleaned.length ? cleaned : FALLBACK_SERVERS.map((s) => Object.assign({}, s));
+      }
+
       function cloneConfigObj(src) {
         const copy = Object.assign({}, FALLBACK_CONFIG, src || {});
+        copy.servers = sanitizeServers(src && Array.isArray(src.servers) ? src.servers : FALLBACK_SERVERS);
         copy.customTitles = Array.isArray(copy.customTitles)
           ? copy.customTitles.map((x) => Object.assign({}, x))
           : [];
         return copy;
+      }
+
+      function getActiveServers() {
+        const list = (config && Array.isArray(config.servers) ? config.servers : FALLBACK_SERVERS).filter((s) => s && s.enabled !== false);
+        return list.length ? list : FALLBACK_SERVERS;
+      }
+
+      function getServerById(id) {
+        const active = getActiveServers();
+        return active.find((s) => s.id === id) || null;
+      }
+
+      function getDefaultEngineId() {
+        const active = getActiveServers();
+        const pref = config && config.defaultEngine ? active.find((s) => s.id === config.defaultEngine) : null;
+        return pref ? pref.id : active[0].id;
       }
 
       let remoteConfig = cloneConfigObj(FALLBACK_CONFIG);
@@ -1660,12 +1720,21 @@
       }
 
       function populateServerSelects() {
-        const html = NXSHA_SERVERS.map((s) => '<option value="' + s + '">' + s + '</option>').join('');
+        const activeEngines = getActiveServers();
+        $('engineSelect').innerHTML = activeEngines.map((eng) => '<option value="' + escapeHtml(eng.id) + '">' + escapeHtml(eng.name) + '</option>').join('');
+        if (!getServerById(state.currentEngine)) {
+          state.currentEngine = getDefaultEngineId();
+        }
+        $('engineSelect').value = state.currentEngine;
+
+        const html = NXSHA_SERVERS.map((s) => '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>').join('');
         $('serverSelect').innerHTML = html;
         const srv = NXSHA_SERVERS.includes(state.currentServer) ? state.currentServer : NXSHA_SERVERS[0];
         $('serverSelect').value = srv;
-        const lang = config.defaultLang !== undefined ? config.defaultLang : 'hi';
-        $('langSelect').value = lang;
+        if (!state.userChangedLang) {
+          const lang = config.defaultLang !== undefined ? config.defaultLang : 'hi';
+          $('langSelect').value = lang;
+        }
       }
 
       function applyAnnouncement() {
@@ -2759,70 +2828,68 @@
       /* ================================================================
          FULL-SCREEN VIDEO PLAYER + IN-PLAYER EPISODE SWITCHER DRAWER
          ================================================================ */
-      const ENGINE_LABELS = {
-        nxsha: 'Nxsha',
-        vidsrc_buzz: 'VidSrc Buzz',
-        vidlink: 'VidLink',
-        vidcore: 'VidCore',
-        videm: 'Videm',
-        vidsrc_mov: 'VidSrc Mov',
-        vidsrc_me: 'VidSrc Me'
-      };
+      function isNxshaEngine(engId) {
+        const srvObj = getServerById(engId);
+        return !!(srvObj && srvObj.type === 'nxsha');
+      }
 
       function getActiveSourceLabel(eng, srv) {
-        return eng === 'nxsha' ? (srv || state.currentServer) : (ENGINE_LABELS[eng] || eng);
+        const srvObj = getServerById(eng);
+        if (srvObj && srvObj.type === 'nxsha') {
+          return srv || state.currentServer;
+        }
+        return (srvObj && srvObj.name) || eng;
+      }
+
+      function fillTemplateUrl(tpl, id, s, e) {
+        return String(tpl || '')
+          .replace(/\{id\}/gi, encodeURIComponent(String(id)))
+          .replace(/\{(?:s|season)\}/gi, encodeURIComponent(String(s)))
+          .replace(/\{(?:e|episode)\}/gi, encodeURIComponent(String(e)));
       }
 
       function buildEmbedUrl(item, season, episode, serverName, lang, engine) {
-        const eng = engine || state.currentEngine || 'nxsha';
+        const engId = engine || state.currentEngine || getDefaultEngineId();
+        const srvObj = getServerById(engId) || getActiveServers()[0];
         const type = mediaType(item);
         const s = safeSeasonNum(season, 1);
         const e = safeEpisodeNum(episode, 1);
-        if (eng === 'vidlink') {
-          return type === 'tv'
-            ? ('https://vidlink.pro/tv/' + item.id + '/' + s + '/' + e)
-            : ('https://vidlink.pro/movie/' + item.id);
+
+        if (srvObj && srvObj.type !== 'nxsha') {
+          const tpl = type === 'tv' ? srvObj.tvUrl : srvObj.movieUrl;
+          return fillTemplateUrl(tpl, item.id, s, e);
         }
-        if (eng === 'vidcore') {
-          return type === 'tv'
-            ? ('https://vidcore.io/tv/' + item.id + '/' + s + '/' + e + '?autoPlay=true&theme=E50914&nextButton=true')
-            : ('https://vidcore.io/movie/' + item.id + '?autoPlay=true&theme=E50914');
+
+        const nxTpl = srvObj ? (type === 'tv' ? srvObj.tvUrl : srvObj.movieUrl) : '';
+        let baseUrl = '';
+        if (isSafeHttpUrl(nxTpl) && nxTpl.indexOf('{id}') !== -1) {
+          baseUrl = fillTemplateUrl(nxTpl, item.id, s, e);
+        } else {
+          const base = (config.embedBase || 'https://nxsha.space').replace(/\/+$/, '');
+          baseUrl = type === 'tv'
+            ? (base + '/embed/tv/' + item.id + '/' + s + '/' + e)
+            : (base + '/embed/movie/' + item.id);
         }
-        if (eng === 'videm') {
-          return type === 'tv'
-            ? ('https://videm.buzz/embed/tv/' + item.id + '/' + s + '/' + e)
-            : ('https://videm.buzz/embed/movie/' + item.id);
-        }
-        if (eng === 'vidsrc_buzz') {
-          return type === 'tv'
-            ? ('https://vidsrc.buzz/embed/tv/' + item.id + '/' + s + '/' + e)
-            : ('https://vidsrc.buzz/embed/movie/' + item.id);
-        }
-        if (eng === 'vidsrc_mov') {
-          return type === 'tv'
-            ? ('https://vidsrc.mov/embed/tv/' + item.id + '/' + s + '/' + e)
-            : ('https://vidsrc.mov/embed/movie/' + item.id);
-        }
-        if (eng === 'vidsrc_me') {
-          return type === 'tv'
-            ? ('https://vidsrc.me/embed/tv?tmdb=' + item.id + '&season=' + s + '&episode=' + e)
-            : ('https://vidsrc.me/embed/movie?tmdb=' + item.id);
-        }
-        const base = (config.embedBase || 'https://nxsha.space').replace(/\/+$/, '');
-        const path = type === 'tv'
-          ? ('/embed/tv/' + item.id + '/' + s + '/' + e)
-          : ('/embed/movie/' + item.id);
         const params = new URLSearchParams();
         if (serverName) params.set('server', serverName);
         if (lang) params.set('lang', lang);
         if (config.defaultSub) params.set('sub', config.defaultSub);
         if (config.defaultQuality && config.defaultQuality !== 'Auto') params.set('quality', config.defaultQuality);
         if (config.oneServer) params.set('oneServer', '1');
-        return base + path + '?' + params.toString();
+        const qs = params.toString();
+        if (!qs) return baseUrl;
+        return baseUrl + (baseUrl.indexOf('?') !== -1 ? '&' : '?') + qs;
       }
 
       function buildDownloadUrl(item, season, episode) {
-        const base = (config.embedBase || 'https://nxsha.space').replace(/\/+$/, '');
+        let base = (config.embedBase || '').replace(/\/+$/, '');
+        if (!isSafeHttpUrl(base)) {
+          const nx = (config.servers || []).find((x) => x && x.type === 'nxsha' && isSafeHttpUrl(x.movieUrl));
+          if (nx) {
+            try { base = new URL(nx.movieUrl.replace(/\{[^}]+\}/g, '1')).origin; } catch (e) {}
+          }
+        }
+        base = base || 'https://nxsha.space';
         const type = mediaType(item);
         return type === 'tv'
           ? (base + '/dl/tv/' + item.id + '/' + safeSeasonNum(season, 1) + '/' + safeEpisodeNum(episode, 1))
@@ -2864,9 +2931,9 @@
 
       function updatePlayerFrame() {
         if (!state.currentMedia) return;
-        const eng = $('engineSelect').value || state.currentEngine || 'nxsha';
+        const eng = $('engineSelect').value || state.currentEngine || getDefaultEngineId();
         state.currentEngine = eng;
-        const isNxsha = eng === 'nxsha';
+        const isNxsha = isNxshaEngine(eng);
         $('serverSelect').style.display = isNxsha ? 'inline-block' : 'none';
         $('langSelect').style.display = isNxsha ? 'inline-block' : 'none';
 
@@ -2933,8 +3000,10 @@
         // Sync latest config.json + native Android APK player settings before building stream URL
         const latestCfg = loadConfig();
         config = latestCfg;
-        if (!state.userChangedEngine && ENGINE_LABELS[config.defaultEngine]) {
-          state.currentEngine = config.defaultEngine;
+        if (!state.userChangedEngine) {
+          state.currentEngine = getDefaultEngineId();
+        } else if (!getServerById(state.currentEngine)) {
+          state.currentEngine = getDefaultEngineId();
         }
 
         const hasExplicitSeason = season !== undefined && season !== null && season !== '' && isFinite(Number(season)) && Number(season) >= 0;
@@ -2961,7 +3030,8 @@
           state.playerSeasonsForId = null;
         }
 
-        $('engineSelect').value = ENGINE_LABELS[state.currentEngine] ? state.currentEngine : 'nxsha';
+        populateServerSelects();
+        $('engineSelect').value = getServerById(state.currentEngine) ? state.currentEngine : getDefaultEngineId();
         $('serverSelect').value = NXSHA_SERVERS.includes(state.currentServer) ? state.currentServer : NXSHA_SERVERS[0];
         if (!state.userChangedLang) {
           $('langSelect').value = config.defaultLang !== undefined ? config.defaultLang : 'hi';
@@ -3378,8 +3448,8 @@
           const prevCustom = JSON.stringify(config.customTitles || []);
           remoteConfig = cloneConfigObj(data);
           config = loadConfig();
-          if (!state.userChangedEngine && ENGINE_LABELS[config.defaultEngine]) {
-            state.currentEngine = config.defaultEngine;
+          if (!state.userChangedEngine || !getServerById(state.currentEngine)) {
+            state.currentEngine = getDefaultEngineId();
           }
           if (!state.userChangedServer) {
             state.currentServer = config.embedServer || NXSHA_SERVERS[0];
@@ -3418,15 +3488,16 @@
           try { history.replaceState(null, '', location.pathname); } catch (e) {}
           return;
         }
-        const pm = h.match(/^#play-movie-(\d+)(?:-([a-z0-9_]+))?$/i);
-        const pt = h.match(/^#play-tv-(\d+)-(\d+)-(\d+)(?:-([a-z0-9_]+))?$/i);
+        const pm = h.match(/^#play-movie-(\d+)(?:-([a-z0-9_-]+))?$/i);
+        const pt = h.match(/^#play-tv-(\d+)-(\d+)-(\d+)(?:-([a-z0-9_-]+))?$/i);
         if (pm || pt) {
           const isTv = !!pt;
           const id = Number(isTv ? pt[1] : pm[1]);
           const s = isTv ? Number(pt[2]) : 1;
           const e = isTv ? Number(pt[3]) : 1;
-          const eng = decodeURIComponent((isTv ? pt[4] : pm[2]) || 'nxsha');
-          state.currentEngine = ENGINE_LABELS[eng] ? eng : 'nxsha';
+          const eng = decodeURIComponent((isTv ? pt[4] : pm[2]) || '');
+          state.currentEngine = (eng && getServerById(eng)) ? eng : getDefaultEngineId();
+          if (eng && getServerById(eng)) state.userChangedEngine = true;
           const stub = { id, media_type: isTv ? 'tv' : 'movie', title: isTv ? undefined : 'Loading...', name: isTv ? 'Loading...' : undefined };
           try { history.replaceState({ view: 'player' }, '', '#play'); } catch (err) {}
           openPlayer(stub, s, e, '');

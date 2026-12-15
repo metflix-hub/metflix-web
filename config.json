@@ -10,5 +10,63 @@
   "oneServer": false,
   "keepServerOnError": false,
   "announcement": "",
+  "servers": [
+    {
+      "id": "nxsha",
+      "name": "Nxsha (17)",
+      "type": "nxsha",
+      "movieUrl": "https://nxsha.space/embed/movie/{id}",
+      "tvUrl": "https://nxsha.space/embed/tv/{id}/{s}/{e}",
+      "enabled": true
+    },
+    {
+      "id": "vidsrc_buzz",
+      "name": "VidSrc Buzz",
+      "type": "template",
+      "movieUrl": "https://vidsrc.buzz/embed/movie/{id}",
+      "tvUrl": "https://vidsrc.buzz/embed/tv/{id}/{s}/{e}",
+      "enabled": true
+    },
+    {
+      "id": "vidlink",
+      "name": "VidLink",
+      "type": "template",
+      "movieUrl": "https://vidlink.pro/movie/{id}",
+      "tvUrl": "https://vidlink.pro/tv/{id}/{s}/{e}",
+      "enabled": true
+    },
+    {
+      "id": "vidcore",
+      "name": "VidCore",
+      "type": "template",
+      "movieUrl": "https://vidcore.io/movie/{id}?autoPlay=true&theme=E50914",
+      "tvUrl": "https://vidcore.io/tv/{id}/{s}/{e}?autoPlay=true&theme=E50914&nextButton=true",
+      "enabled": true
+    },
+    {
+      "id": "videm",
+      "name": "Videm",
+      "type": "template",
+      "movieUrl": "https://videm.buzz/embed/movie/{id}",
+      "tvUrl": "https://videm.buzz/embed/tv/{id}/{s}/{e}",
+      "enabled": true
+    },
+    {
+      "id": "vidsrc_mov",
+      "name": "VidSrc Mov",
+      "type": "template",
+      "movieUrl": "https://vidsrc.mov/embed/movie/{id}",
+      "tvUrl": "https://vidsrc.mov/embed/tv/{id}/{s}/{e}",
+      "enabled": true
+    },
+    {
+      "id": "vidsrc_me",
+      "name": "VidSrc Me",
+      "type": "template",
+      "movieUrl": "https://vidsrc.me/embed/movie?tmdb={id}",
+      "tvUrl": "https://vidsrc.me/embed/tv?tmdb={id}&season={s}&episode={e}",
+      "enabled": true
+    }
+  ],
   "customTitles": []
 }
