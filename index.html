@@ -492,87 +492,110 @@
       position: absolute; inset: 0; width: 100%; height: 100%;
       border: none; background: #000; z-index: 1;
     }
-    /* Compact Bottom-Center Dock (Zero Overlap With Top, Left, Seekbar, or Corner Player Controls) */
+    /* Compact Bottom-Center Red Dock (High-Visibility METFLIX Red + Instant Touch Targets) */
     .player-bottom-dock {
-      position: fixed;
+      position: absolute;
       left: 50%;
-      bottom: max(8px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 6;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      transform: translate3d(-50%, 0, 0);
+      z-index: 25;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 7px;
+      gap: 7px;
+      padding: 4px 8px;
       border-radius: 999px;
-      background: rgba(10, 12, 20, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(16, 6, 9, 0.92);
+      border: 1.5px solid rgba(229, 9, 20, 0.92);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.58);
+      box-shadow: 0 4px 20px rgba(229, 9, 20, 0.42), 0 6px 18px rgba(0, 0, 0, 0.65);
       pointer-events: auto;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      will-change: transform, opacity;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .player-bottom-dock.collapsed {
       opacity: 0;
-      transform: translateX(-50%) translateY(16px);
+      transform: translate3d(-50%, 16px, 0);
       pointer-events: none;
     }
     .player-bottom-dock.locked-hidden,
     .player-dock-reveal.locked-hidden,
     .player-bottom-dock.pip-hidden,
-    .player-dock-reveal.pip-hidden {
+    .player-dock-reveal.pip-hidden,
+    .player-bottom-dock.drawer-hidden,
+    .player-dock-reveal.drawer-hidden {
       display: none !important;
     }
     .dock-icon-btn {
-      width: 28px; height: 28px; border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.08);
-      color: #F8F9FC; font-size: 13px; line-height: 1;
+      width: 34px; height: 34px; border-radius: 999px;
+      border: 1px solid rgba(255, 175, 180, 0.55);
+      background: #E50914;
+      color: #FFFFFF; font-size: 14px; font-weight: 800; line-height: 1;
       display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; flex-shrink: 0; padding: 0;
+      box-shadow: 0 2px 10px rgba(229, 9, 20, 0.45);
       touch-action: manipulation;
+      -webkit-user-select: none; user-select: none;
     }
-    .dock-icon-btn:active, .dock-pill:active, .player-dock-reveal:active { transform: scale(0.94); }
+    .dock-icon-btn:active, .dock-pill:active { transform: scale(0.93); background: #FF1E29; }
     .dock-pill {
-      height: 28px; padding: 0 10px; border-radius: 999px;
-      border: 1px solid rgba(229, 9, 20, 0.6);
-      background: rgba(229, 9, 20, 0.2);
-      color: #FF6B72; font-size: 11px; font-weight: 800;
+      height: 34px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid rgba(255, 175, 180, 0.55);
+      background: #E50914;
+      color: #FFFFFF; font-size: 12px; font-weight: 800;
       display: inline-flex; align-items: center; gap: 4px;
       cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(229, 9, 20, 0.45);
       touch-action: manipulation;
+      -webkit-user-select: none; user-select: none;
     }
     .dock-select {
-      height: 28px; max-width: 116px; padding: 0 8px; border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(18, 20, 32, 0.92);
-      color: #F8F9FC; font-size: 11.5px; font-weight: 700;
+      height: 34px; max-width: 128px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid rgba(255, 175, 180, 0.55);
+      background: #E50914;
+      color: #FFFFFF; font-size: 12px; font-weight: 800;
       outline: none; cursor: pointer; flex-shrink: 0;
-    }
-    .player-dock-reveal {
-      position: fixed;
-      left: 50%;
-      bottom: max(6px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 6;
-      width: 54px; height: 24px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(10, 12, 20, 0.76);
-      color: rgba(248, 249, 252, 0.9);
-      font-size: 11px; line-height: 1;
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.22s ease;
+      box-shadow: 0 2px 10px rgba(229, 9, 20, 0.45);
       touch-action: manipulation;
     }
+    .dock-select option {
+      background: #14141E;
+      color: #F8F9FC;
+    }
+    .player-dock-reveal {
+      position: absolute;
+      left: 50%;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      transform: translate3d(-50%, 0, 0);
+      z-index: 25;
+      width: 68px; height: 28px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 185, 190, 0.78);
+      background: #E50914;
+      color: #FFFFFF;
+      font-size: 13px; font-weight: 900; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(229, 9, 20, 0.62), 0 2px 8px rgba(0, 0, 0, 0.6);
+      opacity: 0; pointer-events: none;
+      will-change: opacity;
+      transition: opacity 0.2s ease, background 0.15s ease;
+      touch-action: manipulation;
+      -webkit-user-select: none; user-select: none;
+    }
+    /* Expanded invisible touch cushion so thumbs never miss the red restore handle */
+    .player-dock-reveal::before {
+      content: "";
+      position: absolute;
+      top: -4px; right: -16px; bottom: -10px; left: -16px;
+    }
     .player-bottom-dock.collapsed + .player-dock-reveal {
-      opacity: 0.42;
+      opacity: 0.96;
       pointer-events: auto;
     }
-    .player-bottom-dock.collapsed + .player-dock-reveal:hover {
-      opacity: 0.92;
+    .player-bottom-dock.collapsed + .player-dock-reveal:active {
+      background: #FF1E29;
+      opacity: 1;
     }
     .hud-pill {
       height: 30px; padding: 0 10px; border-radius: 8px;
@@ -583,7 +606,7 @@
 
     /* In-Player Slide-Over Episodes Drawer */
     .ep-drawer-backdrop {
-      position: absolute; inset: 0; z-index: 12;
+      position: absolute; inset: 0; z-index: 40;
       background: rgba(0,0,0,0.58); backdrop-filter: blur(4px);
       display: none; justify-content: flex-end;
     }
@@ -678,10 +701,10 @@
       .details-hero { min-height: 48vh; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 20px max(14px, env(safe-area-inset-left)); }
       .details-body { padding: 6px 14px 48px; }
       .ep-card { flex: 0 0 218px; }
-      .player-bottom-dock { bottom: max(6px, env(safe-area-inset-bottom)); gap: 5px; padding: 3px 6px; }
-      .dock-icon-btn { width: 26px; height: 26px; font-size: 12px; }
-      .dock-pill { height: 26px; padding: 0 8px; font-size: 10.5px; }
-      .dock-select { height: 26px; max-width: 104px; font-size: 11px; }
+      .player-bottom-dock { bottom: max(10px, env(safe-area-inset-bottom)); gap: 6px; padding: 4px 7px; }
+      .dock-icon-btn { width: 32px; height: 32px; font-size: 13px; }
+      .dock-pill { height: 32px; padding: 0 10px; font-size: 11.5px; }
+      .dock-select { height: 32px; max-width: 118px; font-size: 11.5px; }
     }
   
     /* ================================================================
@@ -2918,17 +2941,30 @@
         } catch (e) {}
       }
 
+      function setDockDrawerHidden(hidden) {
+        const dock = $('playerBottomDock');
+        const rev = $('playerDockRevealBtn');
+        if (dock) dock.classList.toggle('drawer-hidden', !!hidden);
+        if (rev) rev.classList.toggle('drawer-hidden', !!hidden);
+      }
+
       function showPlayerHudTemporarily() {
         const dock = $('playerBottomDock');
         if (!dock) return;
         dock.classList.remove('collapsed');
         clearTimeout(state.hudFadeTimer);
         state.hudFadeTimer = setTimeout(() => {
-          if (document.activeElement === $('engineSelect')) return;
-          if ($('playerOverlay').classList.contains('open') && !$('epDrawerBackdrop').classList.contains('open')) {
-            dock.classList.add('collapsed');
+          if (!$('playerOverlay').classList.contains('open') || $('epDrawerBackdrop').classList.contains('open')) return;
+          if (document.activeElement === $('engineSelect')) {
+            if (!document.hasFocus()) {
+              // Native Android server picker dialog is still open; check again shortly
+              showPlayerHudTemporarily();
+              return;
+            }
+            try { $('engineSelect').blur(); } catch (e) {}
           }
-        }, 4200);
+          dock.classList.add('collapsed');
+        }, 5500);
       }
 
       window.__metflixSetLocked = (locked) => {
@@ -2948,6 +2984,7 @@
         if (rev) rev.classList.toggle('pip-hidden', !!inPip);
         if (inPip) {
           $('epDrawerBackdrop').classList.remove('open');
+          setDockDrawerHidden(false);
         } else if ($('playerOverlay').classList.contains('open')) {
           showPlayerHudTemporarily();
         }
@@ -3073,8 +3110,8 @@
         $('playerLockBtn').style.display = hasNativeLock ? 'inline-flex' : 'none';
         $('playerEpisodesBtn').style.display = isTv ? 'inline-flex' : 'none';
         $('playerNextEpBtn').style.display = isTv ? 'inline-flex' : 'none';
-        $('playerBottomDock').classList.remove('locked-hidden', 'pip-hidden');
-        $('playerDockRevealBtn').classList.remove('locked-hidden', 'pip-hidden');
+        $('playerBottomDock').classList.remove('locked-hidden', 'pip-hidden', 'drawer-hidden');
+        $('playerDockRevealBtn').classList.remove('locked-hidden', 'pip-hidden', 'drawer-hidden');
 
         $('epDrawerBackdrop').classList.remove('open');
         $('playerOverlay').classList.add('open');
@@ -3124,6 +3161,7 @@
       window.__metflixHandleBack = () => {
         if ($('epDrawerBackdrop').classList.contains('open')) {
           $('epDrawerBackdrop').classList.remove('open');
+          setDockDrawerHidden(false);
           showPlayerHudTemporarily();
           return 'drawer';
         }
@@ -3143,6 +3181,7 @@
         $('epDrawerList').innerHTML = '<div class="ep-loading">Loading seasons &amp; episodes...</div>';
         $('epDrawerBackdrop').classList.add('open');
         $('playerBottomDock').classList.add('collapsed');
+        setDockDrawerHidden(true);
         clearTimeout(state.hudFadeTimer);
 
         const seasons = await ensurePlayerSeasonsLoaded(state.currentMedia, pSeq);
@@ -3198,6 +3237,7 @@
             state.currentEpisode = epNum;
             state.currentEpTitle = epName;
             $('epDrawerBackdrop').classList.remove('open');
+            setDockDrawerHidden(false);
             updatePlayerFrame();
             showPlayerHudTemporarily();
             showToast('Playing S' + seasonNum + ' • E' + epNum);
@@ -3431,20 +3471,41 @@
         $('episodesList').classList.toggle('grid-mode', isGrid);
       };
 
-      // Full-screen Player bottom-center dock controls
-      $('closePlayerBtn').onclick = () => closePlayer(false);
-      $('playerLockBtn').onclick = () => {
+      // Full-screen Player bottom-center dock controls (instant touch response, zero missed taps)
+      function bindFastTap(el, handler) {
+        if (!el) return;
+        let sx = 0, sy = 0, lastTouchTs = 0;
+        el.addEventListener('touchstart', (e) => {
+          const t = e.touches && e.touches[0];
+          if (t) { sx = t.clientX; sy = t.clientY; }
+          e.stopPropagation();
+        }, { passive: true });
+        el.addEventListener('touchend', (e) => {
+          const t = e.changedTouches && e.changedTouches[0];
+          if (t && (Math.abs(t.clientX - sx) > 22 || Math.abs(t.clientY - sy) > 22)) return;
+          lastTouchTs = Date.now();
+          e.preventDefault();
+          e.stopPropagation();
+          handler(e);
+        }, { passive: false });
+        el.addEventListener('click', (e) => {
+          if (Date.now() - lastTouchTs < 450) return;
+          e.stopPropagation();
+          handler(e);
+        });
+      }
+
+      bindFastTap($('closePlayerBtn'), () => closePlayer(false));
+      bindFastTap($('playerLockBtn'), () => {
         try {
           if (window.MetflixNative && typeof window.MetflixNative.toggleTouchLock === 'function') {
             window.MetflixNative.toggleTouchLock();
           }
         } catch (e) {}
-      };
-      $('hideHudBtn').onclick = (e) => {
-        e.stopPropagation();
-        hidePlayerHudNow();
-      };
-      $('playerDockRevealBtn').onclick = showPlayerHudTemporarily;
+      });
+      bindFastTap($('hideHudBtn'), () => hidePlayerHudNow());
+      bindFastTap($('playerDockRevealBtn'), () => showPlayerHudTemporarily());
+      bindFastTap($('playerEpisodesBtn'), () => openEpisodeDrawer());
       const keepDockAlive = (e) => {
         if (e && e.target && e.target.closest && e.target.closest('#hideHudBtn, #playerLockBtn')) return;
         showPlayerHudTemporarily();
@@ -3464,15 +3525,16 @@
         showPlayerHudTemporarily();
         showToast('Switched to ' + $('engineSelect').options[$('engineSelect').selectedIndex].text);
       };
-      $('playerEpisodesBtn').onclick = openEpisodeDrawer;
       $('playerNextEpBtn').onclick = playNextEpisode;
       $('epDrawerCloseBtn').onclick = () => {
         $('epDrawerBackdrop').classList.remove('open');
+        setDockDrawerHidden(false);
         showPlayerHudTemporarily();
       };
       $('epDrawerBackdrop').addEventListener('click', (e) => {
         if (e.target === $('epDrawerBackdrop')) {
           $('epDrawerBackdrop').classList.remove('open');
+          setDockDrawerHidden(false);
           showPlayerHudTemporarily();
         }
       });
@@ -3492,7 +3554,7 @@
         if ($('trailerOverlay').classList.contains('open')) { closeTrailerModal(); return; }
         if ($('actorOverlay').classList.contains('open')) { closeActorModal(); return; }
         if ($('syncOverlay').classList.contains('open')) { closeSyncModal(); return; }
-        if ($('epDrawerBackdrop').classList.contains('open')) { $('epDrawerBackdrop').classList.remove('open'); showPlayerHudTemporarily(); return; }
+        if ($('epDrawerBackdrop').classList.contains('open')) { $('epDrawerBackdrop').classList.remove('open'); setDockDrawerHidden(false); showPlayerHudTemporarily(); return; }
         if ($('playerOverlay').classList.contains('open')) { closePlayer(false); return; }
         if ($('detailsOverlay').classList.contains('open')) { closeDetails(false); return; }
       });
