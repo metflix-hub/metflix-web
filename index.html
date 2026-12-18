@@ -1225,9 +1225,7 @@
         <h3 id="trailerModalTitle">Official Trailer</h3>
         <button type="button" class="details-close-btn" id="closeTrailerBtn" style="width:34px;height:34px;font-size:19px;" aria-label="Close trailer">&times;</button>
       </div>
-      <div class="trailer-stage">
-        <iframe id="trailerIframe" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      </div>
+      <div class="trailer-stage" id="trailerStage"></div>
     </div>
   </div>
 
@@ -1466,6 +1464,7 @@
         detailsMedia: null,
         detailsSeq: 0,
         detailsPushedHistory: false,
+        trailerPushedHistory: false,
         detailsSeasons: [],
         detailsSeasonsForId: null,
         detailsSelectedSeason: 1,
@@ -2586,19 +2585,62 @@
         );
       }
 
-      function openTrailerModal(title, ytKey) {
-        if (!ytKey) return;
-        $('trailerModalTitle').textContent = title + ' — Official Trailer';
-        $('trailerIframe').src = 'https://www.youtube.com/embed/' + encodeURIComponent(ytKey) + '?autoplay=1&rel=0';
-        $('trailerOverlay').classList.add('open');
-        syncScrollLock();
+      function destroyTrailerIframe() {
+        const stage = $('trailerStage');
+        if (!stage) return;
+        const frames = stage.querySelectorAll('iframe');
+        frames.forEach((fr) => {
+          try {
+            if (fr.contentWindow) {
+              fr.contentWindow.postMessage('{"event":"command","func":"stopVideo","args":""}', '*');
+              fr.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+            }
+          } catch (e) {}
+          try { fr.src = 'about:blank'; } catch (e) {}
+          try { fr.remove(); } catch (e) {}
+        });
+        stage.innerHTML = '';
       }
 
-      function closeTrailerModal() {
-        if (!$('trailerOverlay').classList.contains('open')) return;
-        $('trailerOverlay').classList.remove('open');
-        $('trailerIframe').src = 'about:blank';
+      function openTrailerModal(title, ytKey) {
+        if (!ytKey) return;
+        destroyTrailerIframe();
+        $('trailerModalTitle').textContent = title + ' — Official Trailer';
+        const fr = document.createElement('iframe');
+        fr.id = 'trailerIframe';
+        fr.setAttribute('allowfullscreen', '');
+        fr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+        fr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        fr.src = 'https://www.youtube.com/embed/' + encodeURIComponent(ytKey) + '?autoplay=1&rel=0&enablejsapi=1';
+        $('trailerStage').appendChild(fr);
+        $('trailerOverlay').classList.add('open');
         syncScrollLock();
+        try {
+          if (location.hash !== '#trailer') {
+            history.pushState({ view: 'trailer' }, '', '#trailer');
+            state.trailerPushedHistory = true;
+          }
+        } catch (e) {}
+      }
+
+      function closeTrailerModal(fromPopState) {
+        destroyTrailerIframe();
+        const wasOpen = $('trailerOverlay').classList.contains('open');
+        if (wasOpen) {
+          $('trailerOverlay').classList.remove('open');
+          syncScrollLock();
+        }
+        const hadPushed = state.trailerPushedHistory;
+        state.trailerPushedHistory = false;
+        if (!fromPopState && location.hash === '#trailer') {
+          try {
+            if (hadPushed) {
+              history.back();
+            } else {
+              history.replaceState(null, '', location.pathname);
+            }
+          } catch (e) {}
+        }
       }
 
       function renderDetailsCast(meta) {
@@ -2854,7 +2896,7 @@
         const overlay = $('detailsOverlay');
         if (!overlay.classList.contains('open')) return;
         state.detailsSeq++;
-        closeTrailerModal();
+        closeTrailerModal(true);
         closeActorModal();
         overlay.classList.remove('open');
         state.detailsMedia = null;
@@ -3162,6 +3204,18 @@
       }
       window.__metflixClosePlayer = () => closePlayer(false);
       window.__metflixHandleBack = () => {
+        if ($('trailerOverlay').classList.contains('open')) {
+          closeTrailerModal(false);
+          return 'modal';
+        }
+        if ($('actorOverlay').classList.contains('open')) {
+          closeActorModal();
+          return 'modal';
+        }
+        if ($('syncOverlay').classList.contains('open')) {
+          closeSyncModal();
+          return 'modal';
+        }
         if ($('epDrawerBackdrop').classList.contains('open')) {
           $('epDrawerBackdrop').classList.remove('open');
           setDockDrawerHidden(false);
@@ -3171,6 +3225,10 @@
         if ($('playerOverlay').classList.contains('open')) {
           closePlayer(false);
           return 'player';
+        }
+        if ($('detailsOverlay').classList.contains('open')) {
+          closeDetails(false);
+          return 'details';
         }
         return 'none';
       };
@@ -3413,8 +3471,8 @@
         if (!state.detailsMedia || !state.detailsTrailerKey) return;
         openTrailerModal(mediaTitle(state.detailsMedia), state.detailsTrailerKey);
       };
-      $('closeTrailerBtn').onclick = closeTrailerModal;
-      $('trailerOverlay').addEventListener('click', (e) => { if (e.target === $('trailerOverlay')) closeTrailerModal(); });
+      $('closeTrailerBtn').onclick = () => closeTrailerModal(false);
+      $('trailerOverlay').addEventListener('click', (e) => { if (e.target === $('trailerOverlay')) closeTrailerModal(false); });
 
       $('closeActorBtn').onclick = closeActorModal;
       $('actorOverlay').addEventListener('click', (e) => { if (e.target === $('actorOverlay')) closeActorModal(); });
@@ -3543,6 +3601,10 @@
       });
 
       window.addEventListener('popstate', () => {
+        if ($('trailerOverlay').classList.contains('open') && location.hash !== '#trailer') {
+          closeTrailerModal(true);
+          return;
+        }
         if ($('playerOverlay').classList.contains('open') && location.hash !== '#play') {
           closePlayer(true);
           return;
@@ -3552,9 +3614,13 @@
         }
       });
 
+      window.addEventListener('pagehide', () => {
+        destroyTrailerIframe();
+      });
+
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
-        if ($('trailerOverlay').classList.contains('open')) { closeTrailerModal(); return; }
+        if ($('trailerOverlay').classList.contains('open')) { closeTrailerModal(false); return; }
         if ($('actorOverlay').classList.contains('open')) { closeActorModal(); return; }
         if ($('syncOverlay').classList.contains('open')) { closeSyncModal(); return; }
         if ($('epDrawerBackdrop').classList.contains('open')) { $('epDrawerBackdrop').classList.remove('open'); setDockDrawerHidden(false); showPlayerHudTemporarily(); return; }
@@ -3615,7 +3681,7 @@
 
       async function handleDeepLinkHash() {
         const h = location.hash || '';
-        if (h === '#play' && !state.currentMedia) {
+        if ((h === '#play' && !state.currentMedia) || (h === '#trailer' && !$('trailerOverlay').classList.contains('open'))) {
           try { history.replaceState(null, '', location.pathname); } catch (e) {}
           return;
         }
