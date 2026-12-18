@@ -1,12 +1,11 @@
 {
-  "version": "2.0",
+  "version": "2.1",
   "downloadUrl": "https://metflix-hub.github.io/metflix-web/METFLIX-signed.apk",
   "forceUpdate": false,
   "changelog": [
-    "Added Fullscreen Touch-Lock button during video playback",
-    "Added Picture-in-Picture (PiP) floating mini-player",
-    "Added instant native launch splash screen",
-    "Blocked third-party APK & Nxsha install prompts",
-    "Added built-in secure update checker"
+    "Fixed Nxsha server list scrolling during fullscreen playback",
+    "Fixed trailer audio continuing after pressing Back",
+    "Added METFLIX Dark + Red in-app updater with live download progress",
+    "Added native Netflix red player theme on Nxsha"
   ]
 }
