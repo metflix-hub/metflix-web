@@ -1285,23 +1285,26 @@
       const WATCHED_EPS_KEY = 'metflix_watched_eps_v9';
 
       const NXSHA_SERVERS = [
-        'Nitro - [Multi-Lang]',
-        'VidHindi',
         'Mahalala - [Multi-Lang]',
-        'Multi-bill-[Multi-Lang]',
-        'AwsPly-[Multi-Lang]',
-        'Multi-blue-[Multi-Lang]',
-        'Xuhd-[Multi-Lang]',
-        'ZokoAnime',
-        'Citadel',
+        'Multi-Bill-[Multi-Lang]',
         'CastVid',
+        'Nitro - [Multi-Lang]',
+        'AwsPly-[Multi-Lang]',
         'StremFx',
-        'XDrop',
         'PureWave',
         'Vixo',
-        'Prvibd',
+        'MhPly-[Multi-Lang]',
         'Stvvid',
-        'Ophn'
+        'Topflix',
+        'StreamX',
+        'VidPi',
+        'Hevily',
+        'TunWatch',
+        'TomBlast',
+        '4k-Bk',
+        '4k-Hub',
+        'FlyVid (FHD)',
+        'MovOne'
       ];
 
       const FALLBACK_SERVERS = [
@@ -1319,7 +1322,7 @@
         tmdbApiKey: 'e998728d1d80f25460911a3c500cf3b9',
         embedBase: 'https://nxsha.space',
         defaultEngine: 'nxsha',
-        embedServer: 'Nitro - [Multi-Lang]',
+        embedServer: '',
         defaultLang: 'hi',
         defaultSub: '',
         defaultQuality: 'Auto',
@@ -1421,10 +1424,26 @@
         return pref ? pref.id : active[0].id;
       }
 
+      const NXSHA_SERVER_ALIASES = {
+        'wahalala - [multi-lang]': 'Mahalala - [Multi-Lang]',
+        'multi-bill-[multi-lang]': 'Multi-Bill-[Multi-Lang]'
+      };
+
+      function normalizeEmbedServer(raw) {
+        const s = String(raw || '').trim();
+        if (!s || /^auto(\s*\(.*\))?$/i.test(s) || /^default$/i.test(s) || /^nxsha\s*default$/i.test(s)) {
+          return '';
+        }
+        const alias = NXSHA_SERVER_ALIASES[s.toLowerCase()];
+        return alias || s;
+      }
+
       let remoteConfig = cloneConfigObj(FALLBACK_CONFIG);
 
       function loadConfig() {
         const merged = cloneConfigObj(remoteConfig);
+        const remoteAutoServer = normalizeEmbedServer(merged.embedServer) === '';
+        merged.embedServer = normalizeEmbedServer(merged.embedServer);
         // Inside the METFLIX Android APK, apply user's native App & Player Settings overrides
         if (window.MetflixNative) {
           try {
@@ -1434,7 +1453,17 @@
               if (nativeObj && typeof nativeObj === 'object') {
                 ['embedServer', 'defaultLang', 'defaultSub', 'defaultQuality', 'oneServer', 'keepServerOnError'].forEach((k) => {
                   if (nativeObj[k] !== undefined && nativeObj[k] !== null) {
-                    merged[k] = nativeObj[k];
+                    if (k === 'embedServer') {
+                      const norm = normalizeEmbedServer(nativeObj[k]);
+                      // If remote config uses Auto (Nxsha Default), ignore the old APK factory default 'Nitro - [Multi-Lang]'
+                      if (remoteAutoServer && (norm === '' || norm === 'Nitro - [Multi-Lang]')) {
+                        merged.embedServer = '';
+                      } else {
+                        merged.embedServer = norm;
+                      }
+                    } else {
+                      merged[k] = nativeObj[k];
+                    }
                   }
                 });
               }
@@ -1478,7 +1507,7 @@
         currentEpisode: 1,
         currentEpTitle: '',
         currentEngine: 'nxsha',
-        currentServer: config.embedServer || NXSHA_SERVERS[0],
+        currentServer: normalizeEmbedServer(config.embedServer),
         filterYear: '',
         filterRating: '',
         detailsTrailerKey: null,
@@ -2950,11 +2979,12 @@
         if (!/[?&]color=/i.test(baseUrl)) {
           params.set('color', 'netflix');
         }
-        if (serverName) params.set('server', serverName);
+        const cleanServer = normalizeEmbedServer(serverName);
+        if (cleanServer) params.set('server', cleanServer);
         if (lang) params.set('lang', lang);
         if (config.defaultSub) params.set('sub', config.defaultSub);
         if (config.defaultQuality && config.defaultQuality !== 'Auto') params.set('quality', config.defaultQuality);
-        if (config.oneServer) params.set('oneServer', '1');
+        if (config.oneServer && cleanServer) params.set('oneServer', '1');
         const qs = params.toString();
         if (!qs) return baseUrl;
         return baseUrl + (baseUrl.indexOf('?') !== -1 ? '&' : '?') + qs;
@@ -3062,7 +3092,7 @@
         const eng = $('engineSelect').value || state.currentEngine || getDefaultEngineId();
         state.currentEngine = eng;
 
-        const srv = state.currentServer || config.embedServer || NXSHA_SERVERS[0];
+        const srv = normalizeEmbedServer(state.currentServer !== undefined ? state.currentServer : config.embedServer);
         const lang = config.defaultLang !== undefined ? config.defaultLang : 'hi';
         state.currentServer = srv;
 
@@ -3129,9 +3159,9 @@
         state.currentEpisode = isTv ? (hasExplicitEp ? Number(episode) : (saved ? saved.episode : 1)) : 1;
         state.currentEpTitle = epTitle || (saved && saved.season === state.currentSeason && saved.episode === state.currentEpisode ? saved.epTitle : '');
         if (!state.userChangedServer) {
-          state.currentServer = config.embedServer || NXSHA_SERVERS[0];
+          state.currentServer = normalizeEmbedServer(config.embedServer);
         } else {
-          state.currentServer = state.currentServer || config.embedServer || NXSHA_SERVERS[0];
+          state.currentServer = normalizeEmbedServer(state.currentServer !== undefined ? state.currentServer : config.embedServer);
         }
 
         if (isTv) {
@@ -3649,7 +3679,7 @@
             state.currentEngine = getDefaultEngineId();
           }
           if (!state.userChangedServer) {
-            state.currentServer = config.embedServer || NXSHA_SERVERS[0];
+            state.currentServer = normalizeEmbedServer(config.embedServer);
           }
           populateServerSelects();
           applyBranding();
