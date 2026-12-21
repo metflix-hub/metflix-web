@@ -1,11 +1,11 @@
 {
-  "version": "2.1",
+  "version": "2.2",
   "downloadUrl": "https://metflix-hub.github.io/metflix-web/METFLIX-signed.apk",
   "forceUpdate": false,
   "changelog": [
-    "Fixed Nxsha server list scrolling during fullscreen playback",
-    "Fixed trailer audio continuing after pressing Back",
-    "Added METFLIX Dark + Red in-app updater with live download progress",
-    "Added native Netflix red player theme on Nxsha"
+    "Blocked new Nxsha floating center banner ads",
+    "Blocked bottom-right in-page push popup ads during playback",
+    "Added Shadow DOM ad shield and automatic mid-video ad cleanup",
+    "Expanded built-in ad filter for newly rotated ad networks"
   ]
 }
