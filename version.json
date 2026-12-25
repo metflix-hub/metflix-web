@@ -1,11 +1,12 @@
 {
-  "version": "2.2",
+  "version": "2.3",
   "downloadUrl": "https://metflix-hub.github.io/metflix-web/METFLIX-signed.apk",
   "forceUpdate": false,
   "changelog": [
-    "Blocked new Nxsha floating center banner ads",
-    "Blocked bottom-right in-page push popup ads during playback",
-    "Added Shadow DOM ad shield and automatic mid-video ad cleanup",
-    "Expanded built-in ad filter for newly rotated ad networks"
+    "Upgraded Server Management with Default (Nxsha), VidCore, VidLink, VidSrc, Videm & all 20 Nxsha servers",
+    "Fixed VidCore touch controls and applied custom METFLIX Red player theme",
+    "Restored VidSrc Select a Server menu and Download button",
+    "Smoother METFLIX launch animation with zero stutter on letter T",
+    "Replaced bottom-right wrench button with a crisp Settings gear icon"
   ]
 }
