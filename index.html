@@ -1189,7 +1189,7 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </button>
       <select class="dock-select" id="engineSelect" aria-label="Streaming Server">
-        <option value="nxsha">Nxsha (17)</option>
+        <option value="nxsha">Nxsha (20)</option>
         <option value="vidsrc_buzz">VidSrc Buzz</option>
         <option value="vidlink">VidLink</option>
         <option value="vidcore">VidCore</option>
@@ -1311,7 +1311,7 @@
       const VIDCORE_TV_URL = 'https://vidcore.to/tv/{id}/{s}/{e}?theme=e50914&menuColor=141414&textColor=ffffff&controls=%7B%22playerStyle%22%3A%22modern%22%2C%22volumeOpen%22%3Atrue%2C%22icons%22%3A%7B%22all%22%3A%22apple%22%7D%2C%22order%22%3A%5B%22volume%22%2C%22time%22%2C%22back%22%2C%22next%22%2C%22space%22%2C%22play%22%2C%22speed%22%2C%22cc%22%2C%22menu%22%2C%22full%22%5D%2C%22barStyle%22%3A%22clear%22%2C%22shape%22%3A%22circle%22%7D&autoPlay=true&nextButton=true';
 
       const FALLBACK_SERVERS = [
-        { id: 'nxsha', name: 'Nxsha (17)', type: 'nxsha', movieUrl: 'https://nxsha.space/embed/movie/{id}?color=netflix', tvUrl: 'https://nxsha.space/embed/tv/{id}/{s}/{e}?color=netflix', enabled: true },
+        { id: 'nxsha', name: 'Nxsha (20)', type: 'nxsha', movieUrl: 'https://nxsha.space/embed/movie/{id}?color=netflix', tvUrl: 'https://nxsha.space/embed/tv/{id}/{s}/{e}?color=netflix', enabled: true },
         { id: 'vidsrc_buzz', name: 'VidSrc Buzz', type: 'template', movieUrl: 'https://vidsrc.buzz/embed/movie/{id}', tvUrl: 'https://vidsrc.buzz/embed/tv/{id}/{s}/{e}', enabled: true },
         { id: 'vidlink', name: 'VidLink', type: 'template', movieUrl: 'https://vidlink.pro/movie/{id}', tvUrl: 'https://vidlink.pro/tv/{id}/{s}/{e}', enabled: true },
         { id: 'vidcore', name: 'VidCore', type: 'template', movieUrl: VIDCORE_MOVIE_URL, tvUrl: VIDCORE_TV_URL, enabled: true },
@@ -1384,7 +1384,10 @@
           if (!raw || typeof raw !== 'object') return;
           const id = String(raw.id || ('server_' + (idx + 1))).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
           if (!id || seen.has(id)) return;
-          const name = String(raw.name || id).trim();
+          let name = String(raw.name || id).trim();
+          if (id === 'nxsha' && /^nxsha\s*\(17\)$/i.test(name)) {
+            name = 'Nxsha (20)';
+          }
           const type = raw.type === 'nxsha' ? 'nxsha' : 'template';
           let movieUrl = String(raw.movieUrl || '').trim();
           let tvUrl = String(raw.tvUrl || '').trim();
@@ -1458,12 +1461,26 @@
             if (raw) {
               const nativeObj = JSON.parse(raw);
               if (nativeObj && typeof nativeObj === 'object') {
+                if (Array.isArray(nativeObj.enabledEngines) && nativeObj.enabledEngines.length) {
+                  const allowed = new Set(nativeObj.enabledEngines.map((x) => String(x || '').trim().toLowerCase()));
+                  const anyMatched = merged.servers.some((s) => allowed.has(s.id));
+                  if (anyMatched) {
+                    merged.servers = merged.servers.map((s) => Object.assign({}, s, { enabled: allowed.has(s.id) }));
+                  }
+                }
+                if (typeof nativeObj.defaultEngine === 'string' && nativeObj.defaultEngine.trim()) {
+                  const engId = nativeObj.defaultEngine.trim().toLowerCase();
+                  if (merged.servers.some((s) => s.id === engId && s.enabled !== false)) {
+                    merged.defaultEngine = engId;
+                  }
+                }
+                const isNativeV2 = !!nativeObj.nativeServerV2;
                 ['embedServer', 'defaultLang', 'defaultSub', 'defaultQuality', 'oneServer', 'keepServerOnError'].forEach((k) => {
                   if (nativeObj[k] !== undefined && nativeObj[k] !== null) {
                     if (k === 'embedServer') {
                       const norm = normalizeEmbedServer(nativeObj[k]);
-                      // If remote config uses Auto (Nxsha Default), ignore the old APK factory default 'Nitro - [Multi-Lang]'
-                      if (remoteAutoServer && (norm === '' || norm === 'Nitro - [Multi-Lang]')) {
+                      // For legacy APKs (pre-v2.3), ignore old factory default 'Nitro - [Multi-Lang]' when remote uses Default
+                      if (!isNativeV2 && remoteAutoServer && (norm === '' || norm === 'Nitro - [Multi-Lang]')) {
                         merged.embedServer = '';
                       } else {
                         merged.embedServer = norm;
@@ -1514,7 +1531,7 @@
         currentSeason: 1,
         currentEpisode: 1,
         currentEpTitle: '',
-        currentEngine: 'nxsha',
+        currentEngine: getDefaultEngineId(),
         currentServer: normalizeEmbedServer(config.embedServer),
         filterYear: '',
         filterRating: '',
@@ -1854,7 +1871,7 @@
           (mediaYear(item) ? ('<span>' + mediaYear(item) + '</span>') : '') +
           '<span>' + (mediaType(item) === 'tv' ? 'TV Series' : 'Movie') + '</span>' +
           '<span>HD / Multi-Lang</span>';
-        $('heroOverview').textContent = item.overview || 'Stream in full HD with multi-language audio and 17 fast servers.';
+        $('heroOverview').textContent = item.overview || 'Stream in full HD with multi-language audio and 20 fast servers.';
         $('heroPlayBtn').onclick = () => openDetails(item);
       }
 
@@ -2849,7 +2866,7 @@
         overlay.scrollTop = 0;
         $('detailsHero').style.backgroundImage = 'url("' + imgUrl(item.backdrop_path || item.poster_path, 'w1280') + '")';
         $('detailsTitle').textContent = mediaTitle(item);
-        $('detailsOverview').textContent = item.overview || 'Stream in full HD with multi-language audio and 17 fast servers.';
+        $('detailsOverview').textContent = item.overview || 'Stream in full HD with multi-language audio and 20 fast servers.';
         $('detailsOverview').classList.remove('expanded');
         $('detailsExpandBtn').innerHTML = '&#8964;';
 
@@ -3714,6 +3731,17 @@
           }
         } catch (e) {}
       }
+
+      window.__metflixReloadNativePrefs = () => {
+        config = loadConfig();
+        if (!state.userChangedEngine || !getServerById(state.currentEngine)) {
+          state.currentEngine = getDefaultEngineId();
+        }
+        if (!state.userChangedServer) {
+          state.currentServer = normalizeEmbedServer(config.embedServer);
+        }
+        populateServerSelects();
+      };
 
       // Boot sequence
       populateServerSelects();
