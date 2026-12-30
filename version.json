@@ -1,11 +1,11 @@
 {
-  "version": "2.4",
+  "version": "2.5",
   "downloadUrl": "https://metflix-hub.github.io/metflix-web/METFLIX-signed.apk",
   "forceUpdate": false,
   "changelog": [
-    "Added 3-layer VAST & pre-roll video ad blocker (blocks 1win and in-stream video ads)",
-    "Added fetch & XMLHttpRequest VAST XML interceptor with full CORS preflight support",
-    "Added automatic pre-roll ad skipper with safe audio and playback speed restore",
-    "Improved in-app updater auto-resume after granting install permission on Android 11+"
+    "Eliminated 1-second pre-roll ad UI flash with a seamless METFLIX dark loading cloak",
+    "Added instant 0ms media-event & DOM attribute pre-roll ad detection across Light & Shadow DOM",
+    "Expanded VAST/VMAP video ad blocking while keeping obfuscated HLS movie streams untouched",
+    "Guaranteed clean audio, opacity, and 1x playback speed restore after every skipped ad"
   ]
 }
