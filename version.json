@@ -1,12 +1,11 @@
 {
-  "version": "2.3",
+  "version": "2.4",
   "downloadUrl": "https://metflix-hub.github.io/metflix-web/METFLIX-signed.apk",
   "forceUpdate": false,
   "changelog": [
-    "Upgraded Server Management with Default (Nxsha), VidCore, VidLink, VidSrc, Videm & all 20 Nxsha servers",
-    "Fixed VidCore touch controls and applied custom METFLIX Red player theme",
-    "Restored VidSrc Select a Server menu and Download button",
-    "Smoother METFLIX launch animation with zero stutter on letter T",
-    "Replaced bottom-right wrench button with a crisp Settings gear icon"
+    "Added 3-layer VAST & pre-roll video ad blocker (blocks 1win and in-stream video ads)",
+    "Added fetch & XMLHttpRequest VAST XML interceptor with full CORS preflight support",
+    "Added automatic pre-roll ad skipper with safe audio and playback speed restore",
+    "Improved in-app updater auto-resume after granting install permission on Android 11+"
   ]
 }
