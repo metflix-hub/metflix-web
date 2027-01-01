@@ -1,11 +1,11 @@
 {
-  "version": "2.5",
+  "version": "2.6",
   "downloadUrl": "https://metflix-hub.github.io/metflix-web/METFLIX-signed.apk",
   "forceUpdate": false,
   "changelog": [
-    "Eliminated 1-second pre-roll ad UI flash with a seamless METFLIX dark loading cloak",
-    "Added instant 0ms media-event & DOM attribute pre-roll ad detection across Light & Shadow DOM",
-    "Expanded VAST/VMAP video ad blocking while keeping obfuscated HLS movie streams untouched",
-    "Guaranteed clean audio, opacity, and 1x playback speed restore after every skipped ad"
+    "Added full native ExoPlayer playback for Nxsha with ad-free streaming, cinema HUD, pinch-to-zoom, 2x hold speed, and volume boost",
+    "Added full Native Player Subtitles (CC) mirroring Nxsha languages with instant cue loading and Subtitle Appearance customization",
+    "Added unified Servers & Sources hub with audio language switching and smooth Web Player fallback",
+    "Fixed subtitle label corruption after switching servers, auto-unmute on Web switch, and server drawer scanning accuracy"
   ]
 }
